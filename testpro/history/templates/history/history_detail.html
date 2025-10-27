@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}퀴즈 상세{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'history/h_detail.css' %}">
+    <link rel="stylesheet" href="{% static 'history/r_take_detail.css' %}">
+{% endblock %}
+
+{% block content %}
+    <div class="detail-container">
+        <div class="detail-header">
+            <h1 class="history-title">{{ selected_date|date:"Y년 m월 d일" }}</h1>
+            <div class="grade-info">
+                <div class="grade-item">
+                    <span class="grade-circle high"></span>
+                    <span class="grade-text">오답 2개 이하</span>
+                </div>
+                <div class="grade-item">
+                    <span class="grade-circle medium"></span>
+                    <span class="grade-text">오답 5개 이하</span>
+                </div>
+                <div class="grade-item">
+                    <span class="grade-circle low"></span>
+                    <span class="grade-text">오답 6개 이상</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ✅ 퀴즈 목록 -->
+        <div class="history-content">
+            {% for quiz in quizzes %}
+                <div class="quiz-card {{ quiz.score_level }}">
+                    <div class="quiz-info">
+                        <span class="quiz-subject">{{ quiz.file_name }}</span>
+                    </div>
+                    <div class="quiz-actions">
+                        <button class="quiz-btn type">
+                            {% if quiz.question_type == "Short" %} 단답형
+                            {% elif quiz.question_type == "MCQ" %} 객관식
+                            {% elif quiz.question_type == "OX" %} 참/거짓
+                            {% else %} {{ quiz.question_type }}
+                            {% endif %}
+                        </button>
+                        <button class="quiz-btn score">{{ quiz.score|default:"0" }}점</button>
+                        <a href="{% url 'retake_quiz' quiz.id %}" class="quiz-btn retry">다시 풀기</a>
+                    </div>
+
+                    <!-- ✅ 다시 푼 점수 카드 -->
+                    {% if quiz.retake_scores %}
+                        <div class="retake-scores-container">
+                            <h4>다시 푼 기록</h4>
+                            {% for retake in quiz.retake_scores %}
+                                <div class="retake-score-card">
+                                    <p>점수: {{ retake.score }}점</p>
+                                    <p class="retake-date">{{ retake.date }}</p>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}

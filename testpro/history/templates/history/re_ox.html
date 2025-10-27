@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="ko">
+<head>
+    <meta charset="UTF-8"/>
+    <title>참/거짓 퀴즈 - 다시 풀기</title>
+    <link rel="stylesheet" href="{% static 'history/h_ox.css' %}">
+</head>
+<body>
+
+<!-- ✅ CSRF 토큰 포함 -->
+<form id="csrfTokenForm">
+    {% csrf_token %}
+</form>
+
+<div class="quiz-wrapper" id="quizWrapper">
+    <div class="quiz-header">
+        <div class="quiz-icon">Q</div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="question-count" id="questionCountText">1/10</div>
+    </div>
+    <div class="quiz-body">
+        <div class="question-number" id="questionNumber"></div>
+        <div class="question-text" id="questionText"></div>
+        <ul class="choices" id="choicesList"></ul>
+    </div>
+    <div class="result-bar" id="resultBar">
+        <div class="result-info" id="resultText"></div>
+        <div class="btn-box">
+            <button class="quiz-btn confirm" id="confirmBtn">확인</button>
+            <button class="quiz-btn next" id="nextBtn" style="display:none;">계속</button>
+        </div>
+    </div>
+</div>
+
+<div class="quiz-complete-wrapper" id="quizCompleteWrapper" style="display:none;">
+    <div class="quiz-complete-icon">★</div>
+    <h2 class="quiz-complete-title">퀴즈 완료</h2>
+    <div class="quiz-complete-score" id="finalScore">0/10</div>
+    <button class="quiz-complete-home-btn" id="goHomeBtn">홈으로 가기</button>
+</div>
+
+<script>
+    // ✅ Django에서 전달한 문제 데이터
+    const quizDataDict = JSON.parse('{{ quiz_data|escapejs }}');
+    const quizId = {{ quiz_id }};
+
+    console.log("Quiz ID:", quizId);
+    console.log("Quiz Data:", quizDataDict);
+
+    const quizKeys = Object.keys(quizDataDict).sort((a, b) => parseInt(a) - parseInt(b));
+    const quizData = quizKeys.map(key => quizDataDict[key]);
+
+    if (!quizData.length) {
+        alert("문제가 없습니다. 다시 시도해주세요.");
+    }
+
+    let currentQuestionIndex = 0;
+    let userAnswer = null;
+    let isConfirmed = false;
+    const totalQuestions = quizData.length;
+    let correctCount = 0;
+
+    // ✅ DOM 요소 참조
+    const quizWrapper = document.getElementById("quizWrapper");
+    const quizCompleteWrapper = document.getElementById("quizCompleteWrapper");
+    const questionCountText = document.getElementById("questionCountText");
+    const progressFill = document.getElementById("progressFill");
+    const questionNumberEl = document.getElementById("questionNumber");
+    const questionTextEl = document.getElementById("questionText");
+    const choicesListEl = document.getElementById("choicesList");
+    const confirmBtn = document.getElementById("confirmBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const resultBar = document.getElementById("resultBar");
+    const resultText = document.getElementById("resultText");
+    const finalScoreEl = document.getElementById("finalScore");
+
+    loadQuestion();
+
+    function loadQuestion() {
+        updateProgressBar();
+        questionCountText.textContent = `${currentQuestionIndex + 1}/${totalQuestions}`;
+        isConfirmed = false;
+        userAnswer = null;
+        confirmBtn.style.display = "inline-block";
+        nextBtn.style.display = "none";
+        resultBar.className = "result-bar";
+        resultText.innerHTML = "";
+
+        const q = quizData[currentQuestionIndex];
+        console.log("Current Question:", q);
+
+        questionNumberEl.textContent = `문제 ${currentQuestionIndex + 1}`;
+        questionTextEl.textContent = q.question;
+
+        choicesListEl.innerHTML = "";
+
+        // ✅ O/X 보기 생성
+        ["O", "X"].forEach((opt) => {
+            const li = document.createElement("li");
+            li.className = "choice-item";
+            li.dataset.value = opt;
+            li.textContent = opt === "O" ? "참 (O)" : "거짓 (X)";
+            li.addEventListener("click", () => {
+                if (isConfirmed) return;
+                selectChoice(opt);
+            });
+            choicesListEl.appendChild(li);
+        });
+    }
+
+    function selectChoice(opt) {
+        userAnswer = opt;
+        document.querySelectorAll(".choice-item").forEach(item => item.classList.remove("selected"));
+        document.querySelector(`.choice-item[data-value='${opt}']`).classList.add("selected");
+    }
+
+    confirmBtn.addEventListener("click", () => {
+        if (userAnswer === null) {
+            alert("답안을 선택해주세요!");
+            return;
+        }
+        if (isConfirmed) return;
+        isConfirmed = true;
+
+        const q = quizData[currentQuestionIndex];
+        const correctAnswer = q.correct_answer.trim();
+
+        const selectedEl = document.querySelector(`.choice-item[data-value='${userAnswer}']`);
+        const correctEl = document.querySelector(`.choice-item[data-value='${correctAnswer}']`);
+
+        if (userAnswer === correctAnswer) {
+            selectedEl.classList.remove("selected");
+            selectedEl.classList.add("correct");
+            correctCount++;
+            showResultBar(true);
+        } else {
+            selectedEl.classList.remove("selected");
+            selectedEl.classList.add("wrong");
+            correctEl.classList.add("correct");
+            showResultBar(false);
+        }
+
+        confirmBtn.style.display = "none";
+        nextBtn.style.display = "inline-block";
+    });
+
+    nextBtn.addEventListener("click", () => {
+        currentQuestionIndex++;
+        if (currentQuestionIndex >= totalQuestions) {
+            showQuizComplete();
+            return;
+        }
+        loadQuestion();
+    });
+
+    function showResultBar(isCorrect) {
+        resultBar.className = isCorrect ? "result-bar correct" : "result-bar wrong";
+        resultText.innerHTML = isCorrect ? `<span class="icon">✔</span> 정답` : `<span class="icon">✘</span> 오답`;
+    }
+
+    function updateProgressBar() {
+        progressFill.style.width = `${((currentQuestionIndex + 1) / totalQuestions) * 100}%`;
+    }
+
+    function showQuizComplete() {
+        quizWrapper.style.display = "none";
+        quizCompleteWrapper.style.display = "block";
+        finalScoreEl.textContent = `${correctCount}/${totalQuestions}`;
+
+        fetch("/save-retake-score/", {
+            method: "POST",
+            headers: {"Content-Type": "application/json", "X-CSRFToken": getCSRFToken()},
+            body: JSON.stringify({quiz_id: quizId, score: correctCount})
+        }).then(response => response.json())
+            .then(data => console.log("Retake score saved:", data))
+            .catch(error => console.error("Error saving retake score:", error));
+    }
+
+    function getCSRFToken() {
+        return document.querySelector('[name=csrfmiddlewaretoken]')?.value || "";
+    }
+
+    document.getElementById("createNewQuizBtn").addEventListener("click", () => {
+        currentQuestionIndex = 0;
+        correctCount = 0;
+        quizCompleteWrapper.style.display = "none";
+        quizWrapper.style.display = "block";
+        loadQuestion();
+    });
+
+    // ✅ "홈으로 가기" 버튼 클릭 이벤트 등록
+    document.getElementById("goHomeBtn").addEventListener("click", () => {
+        window.location.href = "/";  // 메인 페이지로 이동
+    });
+
+</script>
+</body>
+</html>

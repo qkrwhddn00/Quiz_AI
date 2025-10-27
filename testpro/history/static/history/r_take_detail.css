@@ -1,0 +1,87 @@
+/* ✅ 퀴즈 카드 스타일 */
+.quiz-card {
+    border: 1px solid #ddd;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    border-radius: 8px;
+    background-color: #fff;
+    display: flex;
+    flex-direction: column; /* 수직 정렬 */
+    gap: 0.8rem;
+    position: relative;
+}
+
+/* ✅ 퀴즈 정보와 액션 버튼 스타일 */
+.quiz-info {
+    font-weight: bold;
+    text-align: left;
+}
+
+.quiz-actions {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.quiz-btn {
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+}
+
+/* 📌 다시 푼 기록 컨테이너 (퀴즈 카드 하위에 정렬) */
+.retake-scores-container {
+    margin-top: 10px;
+    padding: 10px;
+    background: #f8f8f8;
+    border-radius: 19px;
+    /*border-top: 6px solid #28a745; */
+    border-top: 6px solid #FFA726;
+    width: 90%;
+    box-sizing: border-box;
+}
+
+/* 📌 다시 푼 기록 제목 */
+.retake-scores-container h4 {
+    margin-left: 1.5rem;
+    font-size: 20px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 8px;
+}
+
+/* 📌 다시 푼 점수 카드 */
+.retake-score-card {
+    margin-left: 3rem;
+    margin-bottom: 5px;
+    background-color: #ffffff;
+    border: 1px solid #d1d1d1;
+    border-radius: 6px;
+    padding: 12px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: transform 0.2s ease-in-out;
+    width: 90%;  /* 부모 요소 기준 너비 맞춤 */
+    box-sizing: border-box;
+}
+
+.retake-score-card:hover {
+    transform: scale(1.02);
+}
+
+/* 📌 점수 텍스트 */
+.retake-score-card p {
+    margin-left: 1rem;
+    font-size: 17px;
+    font-weight: bold;
+    color: #444;
+}
+
+/* 📌 다시 푼 날짜 스타일 */
+.retake-score-card .retake-date {
+    font-size: 16px;
+    color: #888;
+}

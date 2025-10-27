@@ -1,0 +1,197 @@
+<!--
+  파일명: munje_shortanswer.html
+  설명: 단답형 퀴즈 예제 (Django view의 questions 데이터를 사용)
+-->
+<!DOCTYPE html>
+<html lang="ko">
+{% load static %}
+<head>
+    <meta charset="UTF-8"/>
+    <title>단답형 퀴즈 - 예시</title>
+    <!-- 외부 CSS 파일 연결 (단답형 퀴즈 스타일) -->
+    <link rel="stylesheet" href="{% static 'history/h_short.css' %}">
+
+</head>
+<body>
+<form id="csrfTokenForm">
+    {% csrf_token %}
+</form>
+<!-- ==========================================
+     퀴즈 인터페이스 영역
+     - 퀴즈 헤더 (아이콘, 진행바, 문제 번호)
+     - 퀴즈 본문 (문제, 단답형 입력 필드)
+=========================================== -->
+<div class="quiz-wrapper" id="quizWrapper">
+    <!-- 퀴즈 헤더 -->
+    <div class="quiz-header">
+        <div class="quiz-icon">Q</div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="question-count" id="questionCountText">1/10</div>
+    </div>
+    <!-- 퀴즈 본문 -->
+    <div class="quiz-body">
+        <div class="question-number" id="questionNumber"></div>
+        <div class="question-text" id="questionText"></div>
+        <!-- 단답형 답안 입력 필드 -->
+        <input type="text" class="short-answer-input" id="userAnswerInput" placeholder=""/>
+    </div>
+    <!-- 결과 표시 영역 -->
+    <div class="result-bar" id="resultBar">
+        <div class="result-info" id="resultText"></div>
+        <div class="btn-box">
+            <button class="quiz-btn confirm" id="confirmBtn">확인</button>
+            <button class="quiz-btn next" id="nextBtn" style="display:none;">계속</button>
+        </div>
+    </div>
+</div>
+
+<!-- ==========================================
+     퀴즈 완료 영역
+     - 최종 점수 표시 및 재시작, 공유, 홈 이동 버튼 제공
+=========================================== -->
+<div class="quiz-complete-wrapper" id="quizCompleteWrapper">
+    <div class="quiz-complete-icon">★</div>
+    <h2 class="quiz-complete-title">퀴즈 완료</h2>
+    <div class="quiz-complete-score" id="finalScore">0/10</div>
+    <div class="quiz-complete-button-row">
+    <button class="quiz-complete-home-btn" id="goHomeBtn">홈으로 가기</button>
+</div>
+
+<!-- ==========================================
+     자바스크립트 로직 영역
+     - 단답형 퀴즈 데이터, 전역 변수, DOM 요소, 이벤트 및 함수 정의
+=========================================== -->
+<script>
+    // ✅ Django에서 전달한 기존 문제 데이터 변환 (히스토리에서 불러온 문제)
+    const quizDataDict = JSON.parse('{{ quiz_data|escapejs }}');  // 안전하게 JSON으로 직렬화
+    const quizId = {{ quiz_id }};
+    const quizKeys = Object.keys(quizDataDict).sort((a, b) => parseInt(a) - parseInt(b));
+    const quizData = quizKeys.map(key => quizDataDict[key]);
+
+    let currentQuestionIndex = 0;
+    let isConfirmed = false;
+    const totalQuestions = quizData.length;
+    let correctCount = 0;
+
+    // ✅ DOM 요소 참조
+    const quizWrapper = document.getElementById("quizWrapper");
+    const quizCompleteWrapper = document.getElementById("quizCompleteWrapper");
+    const questionCountText = document.getElementById("questionCountText");
+    const progressFill = document.getElementById("progressFill");
+    const questionNumberEl = document.getElementById("questionNumber");
+    const questionTextEl = document.getElementById("questionText");
+    const userAnswerInput = document.getElementById("userAnswerInput");
+    const confirmBtn = document.getElementById("confirmBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const resultBar = document.getElementById("resultBar");
+    const resultText = document.getElementById("resultText");
+    const finalScoreEl = document.getElementById("finalScore");
+
+    loadQuestion();
+
+    // ✅ 문제 불러오기 (기존 데이터베이스 문제 사용)
+    function loadQuestion() {
+        updateProgressBar();
+        questionCountText.textContent = `${currentQuestionIndex + 1}/${totalQuestions}`;
+        isConfirmed = false;
+        userAnswerInput.value = "";
+        userAnswerInput.disabled = false;
+        userAnswerInput.classList.remove("correct-answer", "wrong-answer");
+
+        confirmBtn.style.display = "inline-block";
+        nextBtn.style.display = "none";
+        resultBar.className = "result-bar";
+        resultText.innerHTML = "";
+
+        const q = quizData[currentQuestionIndex];
+        questionNumberEl.textContent = `문제 ${currentQuestionIndex + 1}`;
+        questionTextEl.textContent = q.question;
+    }
+
+    // ✅ 정답 확인 및 채점
+    confirmBtn.addEventListener("click", () => {
+        if (isConfirmed) return;
+        const userInput = userAnswerInput.value.trim();
+        if (!userInput) {
+            alert("답안을 입력해주세요!");
+            return;
+        }
+        isConfirmed = true;
+        userAnswerInput.disabled = true;
+
+        const q = quizData[currentQuestionIndex];
+        const correctAns = q.correct_answer.trim();
+
+        if (userInput.toLowerCase() === correctAns.toLowerCase()) {  // 대소문자 무시
+            userAnswerInput.classList.add("correct-answer");
+            correctCount++;
+            showResultBar(true, correctAns);
+        } else {
+            userAnswerInput.classList.add("wrong-answer");
+            showResultBar(false, correctAns);
+        }
+
+        confirmBtn.style.display = "none";
+        nextBtn.style.display = "inline-block";
+    });
+
+    // ✅ 다음 문제 로드
+    nextBtn.addEventListener("click", () => {
+        currentQuestionIndex++;
+        if (currentQuestionIndex >= totalQuestions) {
+            showQuizComplete();
+            return;
+        }
+        loadQuestion();
+    });
+
+    // ✅ 정답 여부 표시
+    function showResultBar(isCorrect, correctAns) {
+        resultBar.className = isCorrect ? "result-bar correct" : "result-bar wrong";
+        resultText.innerHTML = isCorrect ? `<span class="icon">✔</span> 정답: ${correctAns}` : `<span class="icon">✘</span> 정답: ${correctAns}`;
+    }
+
+    // ✅ 진행률 업데이트
+    function updateProgressBar() {
+        const ratio = (currentQuestionIndex + 1) / totalQuestions;
+        progressFill.style.width = `${ratio * 100}%`;
+    }
+
+    // ✅ 퀴즈 완료 후 다시 푼 점수를 `Retake_Quiz_Data`에 저장
+    function showQuizComplete() {
+        quizWrapper.style.display = "none";
+        quizCompleteWrapper.style.display = "block";
+        finalScoreEl.textContent = `${correctCount}/${totalQuestions}`;
+
+        fetch("/save-retake-score/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": getCSRFToken()
+            },
+            body: JSON.stringify({
+                quiz_id: quizId,  // ✅ 퀴즈 ID 저장
+                score: correctCount  // ✅ 다시 푼 점수 저장
+            })
+        }).then(response => response.json())
+            .then(data => console.log("Retake score saved:", data))
+            .catch(error => console.error("Error saving retake score:", error));
+    }
+
+    // ✅ CSRF 토큰 가져오기
+    function getCSRFToken() {
+        return document.querySelector('[name=csrfmiddlewaretoken]')?.value || "";
+    }
+
+
+    // ✅ "홈으로 가기" 버튼 클릭 이벤트 등록
+    document.getElementById("goHomeBtn").addEventListener("click", () => {
+        window.location.href = "/";  // 메인 페이지로 이동
+    });
+
+</script>
+</div>
+</body>
+</html>
