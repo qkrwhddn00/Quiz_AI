@@ -274,7 +274,7 @@ ACCOUNT_EMAIL_VERIFICATION = "mandatory" # 이메일 인증 건너 뜀
 
 DEFAULT_FROM_EMAIL = "Quizly <leedh2005s1@gmail.com>"
 
-ACCOUNT_AUTHENTICATION_METHOD = "username"
+#ACCOUNT_AUTHENTICATION_METHOD = "username"
 # 가능값:
 #   "username"        -> username만 로그인 허용
 #   "email"           -> email만 로그인 허용
