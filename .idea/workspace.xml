@@ -6,10 +6,8 @@
   <component name="ChangeListManager">
     <list default="true" id="8846df3c-999d-46f2-826e-438da1b689d1" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/testpro/mysite/settings.py" beforeDir="false" afterPath="$PROJECT_DIR$/testpro/mysite/settings.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/testpro/mysite/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/testpro/mysite/urls.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/testpro/quiz_app/sep_views/upload_view.py" beforeDir="false" afterPath="$PROJECT_DIR$/testpro/quiz_app/sep_views/upload_view.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/testpro/quiz_app/templates/base.html" beforeDir="false" afterPath="$PROJECT_DIR$/testpro/quiz_app/templates/base.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/testpro/community/templates/community/community_home.html" beforeDir="false" afterPath="$PROJECT_DIR$/testpro/community/templates/community/community_home.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/testpro/community/templates/community/post_detail.html" beforeDir="false" afterPath="$PROJECT_DIR$/testpro/community/templates/community/post_detail.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/testpro/quiz_app/templates/quiz_app/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/testpro/quiz_app/templates/quiz_app/index.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -42,12 +40,12 @@
     &quot;assignee&quot;: &quot;jwgith&quot;
   }
 }</component>
-  <component name="GithubPullRequestsUISettings">{
-  &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;https://github.com/ldohyunl/Quiz_AI.git&quot;,
-    &quot;accountId&quot;: &quot;941855cb-f3df-4f45-b208-925e00ceadfb&quot;
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/1225-dec/quiz.git",
+    "accountId": "941855cb-f3df-4f45-b208-925e00ceadfb"
   }
-}</component>
+}]]></component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 7
 }</component>
@@ -219,7 +217,8 @@
       <workItem from="1761566525932" duration="4546000" />
       <workItem from="1761636530456" duration="452000" />
       <workItem from="1761805044828" duration="645000" />
-      <workItem from="1761826052779" duration="11030000" />
+      <workItem from="1761826052779" duration="11635000" />
+      <workItem from="1761888727429" duration="6251000" />
     </task>
     <servers />
   </component>
