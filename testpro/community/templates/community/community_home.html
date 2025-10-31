@@ -1,0 +1,85 @@
+{% extends "community/base_community.html" %}
+
+{% block community_content %}
+
+    <div class="section-title">
+        <h2>📢 공지사항</h2>
+    </div>
+    <table class="post-list">
+        <tbody>
+            {% for post in notices %}
+            <tr>
+                <td><a href="{% url 'community:post_detail' post.pk %}">{{ post.title }}</a></td>
+                <td class="col-author">{{ post.author.username }}</td>
+                <td class="col-date">{{ post.created_at|date:"y.m.d" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3">등록된 공지사항이 없습니다.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <hr style="margin: 2rem 0;">
+
+    <div class="section-title">
+        <h2>🔥 핫 게시물</h2>
+    </div>
+    <table class="post-list">
+        <thead>
+            <tr>
+                <th>제목</th>
+                <th class="col-reco">추천</th>
+                <th class="col-author">작성자</th>
+                <th class="col-date">날짜</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for post in hot_posts %}
+            <tr>
+                <td><a href="{% url 'community:post_detail' post.pk %}">{{ post.title }}</a></td>
+                <td class="col-reco">{{ post.recommendation_count }}</td>
+                <td class="col-author">{% if post.is_anonymous %}익명{% else %}{{ post.author.username }}{% endif %}</td>
+                <td class="col-date">{{ post.created_at|date:"y.m.d" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4">등록된 게시물이 없습니다.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <hr style="margin: 2rem 0;">
+
+    <section class="recent-posts-section" style="display: flex; gap: 1.5rem;">
+        <div style="flex: 1;">
+            <h4><a href="{% url 'community:post_list_free' %}" style="text-decoration: none; color: #333;">자유 게시판 〉</a></h4>
+            <table class="post-list" style="margin-top: 0.5rem;">
+                <tbody>
+                    {% for post in recent_free_posts %}
+                    <tr><td><a href="{% url 'community:post_detail' post.pk %}">{{ post.title|truncatechars:25 }}</a></td></tr>
+                    {% empty %}
+                    <tr><td>게시물이 없습니다.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div style="flex: 1;">
+            <h4><a href="{% url 'community:post_list_question' %}" style="text-decoration: none; color: #333;">질문 게시판 〉</a></h4>
+            <table class="post-list" style="margin-top: 0.5rem;">
+                <tbody>
+                    {% for post in recent_question_posts %}
+                    <tr><td><a href="{% url 'community:post_detail' post.pk %}">{{ post.title|truncatechars:25 }}</a></td></tr>
+                    {% empty %}
+                    <tr><td>게시물이 없습니다.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div style="text-align: right; margin-top: 1.5rem;">
+        {% if user.is_authenticated %}
+            <a href="{% url 'community:post_create' %}" class="btn-action">글쓰기</a>
+        {% endif %}
+    </div>
+{% endblock %}

@@ -5,10 +5,12 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="8846df3c-999d-46f2-826e-438da1b689d1" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/.idea/Quiz_AI.iml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/testpro/mysite/settings.py" beforeDir="false" afterPath="$PROJECT_DIR$/testpro/mysite/settings.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/testpro/mysite/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/testpro/mysite/urls.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/testpro/quiz_app/sep_views/upload_view.py" beforeDir="false" afterPath="$PROJECT_DIR$/testpro/quiz_app/sep_views/upload_view.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/testpro/quiz_app/templates/base.html" beforeDir="false" afterPath="$PROJECT_DIR$/testpro/quiz_app/templates/base.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/testpro/quiz_app/templates/quiz_app/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/testpro/quiz_app/templates/quiz_app/index.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -81,10 +83,11 @@
       <recent name="$PROJECT_DIR$/testpro/quiz_app/views" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\wjdqn\OneDrive\바탕 화면\퀴즐리\Quiz_AI\testpro\community\templates\community\partials" />
+      <recent name="C:\Users\wjdqn\OneDrive\바탕 화면\퀴즐리\Quiz_AI\testpro\community\templates\community" />
       <recent name="$PROJECT_DIR$/testpro/quiz_app/views" />
       <recent name="$PROJECT_DIR$/testpro/quiz_app/static/quiz_app" />
       <recent name="$PROJECT_DIR$/project_quiz" />
-      <recent name="$PROJECT_DIR$/project_quiz/quiz_app/templates/quiz_app" />
     </key>
   </component>
   <component name="RunManager" selected="Django 서버.Quiz_AI">
@@ -216,6 +219,7 @@
       <workItem from="1761566525932" duration="4546000" />
       <workItem from="1761636530456" duration="452000" />
       <workItem from="1761805044828" duration="645000" />
+      <workItem from="1761826052779" duration="11030000" />
     </task>
     <servers />
   </component>

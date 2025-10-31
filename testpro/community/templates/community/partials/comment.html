@@ -1,0 +1,136 @@
+{% load community_tags %}
+
+{% if comment.is_secret %}
+
+    {% if user.is_authenticated and user == post.author or user.is_authenticated and user == comment.author or user.is_authenticated and user.is_staff %}
+
+        <div class="comment {% if comment.parent %}comment-reply{% endif %} comment-secret">
+            <div class="comment-meta">
+                <strong>
+                    {% if comment.is_anonymous %}
+                        {{ anonymous_map|get_item:comment.author_id|default:"익명" }}
+                    {% else %}
+                        {{ comment.author.username }}
+                        {% if comment.author == post.author %}(작성자){% endif %}
+                    {% endif %}
+                </strong>
+                <span style="color: #999; margin-left: 10px;">{{ comment.created_at|date:"y.m.d H:i" }}</span>
+                <span style="color: #d00; font-weight: bold; margin-left: 10px;">[비밀 댓글]</span>
+
+                {% if user.is_authenticated and user == comment.author %}
+                <form action="{% url 'community:comment_delete' comment.pk %}" method="POST" style="display: inline; float: right;">
+                    {% csrf_token %}
+                    <button type="submit" style="background:none; border:none; color:red; cursor:pointer; font-size: 0.8rem;">삭제</button>
+                </form>
+                {% endif %}
+            </div>
+
+            <p>{{ comment.content|linebreaksbr }}</p>
+
+            <button class="btn-action-secondary" onclick="toggleReport('comment-report-{{ comment.pk }}')">🚨</button>
+            {% if comment.parent is None %} <button class="btn-action-secondary" onclick="toggleReply('{{ comment.pk }}')">답글</button>
+            {% endif %}
+
+            <form id="comment-report-{{ comment.pk }}" action="{% url 'community:report_content' %}" method="POST" style="display: none; margin-top: 10px;">
+                {% csrf_token %}
+                <input type="hidden" name="comment" value="{{ comment.pk }}">
+                <textarea name="reason" rows="2" placeholder="신고 사유" required></textarea>
+                <button type="submit">제출</button>
+            </form>
+
+            {% if comment.parent is None %}
+            <form id="reply-form-{{ comment.pk }}" action="{% url 'community:comment_create' post.pk %}" method="POST" style="display: none; margin-top: 10px; margin-left: 3rem;">
+                {% csrf_token %}
+                <input type="hidden" name="parent" value="{{ comment.pk }}">
+                <textarea name="content" rows="2" placeholder="대댓글 입력..." required></textarea><br>
+
+                {% if not post.is_anonymous and user == post.author %}
+                    <input type="checkbox" id="id_is_anonymous_reply_{{ comment.pk }}_disabled" name="is_anonymous" disabled>
+                    <label for="id_is_anonymous_reply_{{ comment.pk }}_disabled" style="color: #999;" title="닉네임으로 작성한 글에는 익명 댓글을 쓸 수 없습니다.">익명</label>
+                    <input type="hidden" name="is_anonymous" value="off">
+                {% else %}
+                    <input type="checkbox" name="is_anonymous" id="id_is_anonymous_reply_{{ comment.pk }}">
+                    <label for="id_is_anonymous_reply_{{ comment.pk }}">익명</label>
+                {% endif %}
+
+                <input type="checkbox" name="is_secret" id="id_is_secret_reply_{{ comment.pk }}" checked> <label for="id_is_secret_reply_{{ comment.pk }}">비밀 댓글</label>
+
+                <button type="submit" class="btn-action" style="font-size: 0.9rem;">답글 작성</button>
+            </form>
+            {% endif %}
+        </div>
+
+    {% else %}
+        <div class="comment {% if comment.parent %}comment-reply{% endif %} comment-secret">
+            <p>비밀 댓글입니다.</p>
+        </div>
+    {% endif %}
+
+{% else %}
+    <div class="comment {% if comment.parent %}comment-reply{% endif %}">
+        <div class="comment-meta">
+            <strong>
+                {% if comment.is_anonymous %}
+                    {{ anonymous_map|get_item:comment.author_id|default:"익명" }}
+                {% else %}
+                    {{ comment.author.username }}
+                    {% if comment.author == post.author %}
+                        (작성자)
+                    {% endif %}
+                {% endif %}
+            </strong>
+            <span style="color: #999; margin-left: 10px;">{{ comment.created_at|date:"y.m.d H:i" }}</span>
+
+            {% if user.is_authenticated and user == comment.author %}
+            <form action="{% url 'community:comment_delete' comment.pk %}" method="POST" style="display: inline; float: right;">
+                {% csrf_token %}
+                <button type="submit" style="background:none; border:none; color:red; cursor:pointer; font-size: 0.8rem;">삭제</button>
+            </form>
+            {% endif %}
+        </div>
+
+        <p>{{ comment.content|linebreaksbr }}</p>
+
+        {% if user.is_authenticated %}
+            <form action="{% url 'community:recommend_comment' comment.pk %}" method="POST" style="display: inline-block;">
+                {% csrf_token %}
+                <button type="submit" class="btn-action" style="font-size: 0.8rem;">👍 ({{ comment.recommendations.count }})</button>
+            </form>
+            <button class="btn-action-secondary" onclick="toggleReport('comment-report-{{ comment.pk }}')">🚨</button>
+            {% if comment.parent is None %} <button class="btn-action-secondary" onclick="toggleReply('{{ comment.pk }}')">답글</button> {% endif %}
+
+            <form id="comment-report-{{ comment.pk }}" action="{% url 'community:report_content' %}" method="POST" style="display: none; margin-top: 10px;">
+                {% csrf_token %}
+                <input type="hidden" name="comment" value="{{ comment.pk }}">
+                <textarea name="reason" rows="2" placeholder="신고 사유" required></textarea>
+                <button type="submit">제출</button>
+            </form>
+
+            {% if comment.parent is None %}
+            <form id="reply-form-{{ comment.pk }}" action="{% url 'community:comment_create' post.pk %}" method="POST" style="display: none; margin-top: 10px; margin-left: 3rem;">
+                {% csrf_token %}
+                <input type="hidden" name="parent" value="{{ comment.pk }}">
+                <textarea name="content" rows="2" placeholder="대댓글 입력..." required></textarea><br>
+
+                {% if not post.is_anonymous and user == post.author %}
+                    <input type="checkbox" id="id_is_anonymous_reply_{{ comment.pk }}_disabled" name="is_anonymous" disabled>
+                    <label for="id_is_anonymous_reply_{{ comment.pk }}_disabled" style="color: #999;" title="닉네임으로 작성한 글에는 익명 댓글을 쓸 수 없습니다.">익명</label>
+                    <input type="hidden" name="is_anonymous" value="off">
+                {% else %}
+                    <input type="checkbox" name="is_anonymous" id="id_is_anonymous_reply_{{ comment.pk }}">
+                    <label for="id_is_anonymous_reply_{{ comment.pk }}">익명</label>
+                {% endif %}
+
+                <input type="checkbox" name="is_secret" id="id_is_secret_reply_{{ comment.pk }}">
+                <label for="id_is_secret_reply_{{ comment.pk }}">비밀 댓글</label>
+
+                <button type="submit" class="btn-action" style="font-size: 0.9rem;">답글 작성</button>
+            </form>
+            {% endif %}
+        {% endif %}
+    </div>
+{% endif %}
+
+{% for reply in comment.replies.all %}
+    {% include "community/partials/comment.html" with comment=reply %}
+{% endfor %}

@@ -15,15 +15,15 @@
 <header class="site-header">
     <nav class="nav-container">
         <div class="logo-area">
-            <a href="#" class="logo">Quizly</a>
+            <a href="{% url 'index' %}" class="logo">Quizly</a>
         </div>
         <ul class="nav-menu">
+            <li><a href="{% url 'community:home' %}">커뮤니티</a></li>
+
             {% if user.is_authenticated %}
-                <!-- 로그인 상태일 때 유저 이름과 로그아웃 버튼 표시 -->
                 <li>안녕하세요, {{ user.username }}님</li>
                 <li><a href="#" onclick="logoutUser()">로그아웃</a></li>
             {% else %}
-                <!-- 로그인 상태가 아닐 때 로그인 버튼 표시 -->
                 <li><a href="{% url 'account_login' %}">로그인</a></li>
             {% endif %}
         </ul>
@@ -308,41 +308,67 @@
                 </div>
             </div>
             <!-- 히스토리 영역 -->
+{#            <br>#}
+{#            <br>#}
+{#            <br>#}
+{#            <hr>#}
+{#            <br>#}
+{#            <br>#}
+{#            <h2 class="history-title">히스토리</h2>#}
+{#            <br>#}
+{#            <a href="{% url 'history' %}" class="history-link">#}
+{#                <div class="question-history-card">#}
+{#                    <div class="history-header">#}
+{#                        <span class="history-header">{{ user.username }}님이 생성한 퀴즈를 확인하세요!</span>#}
+{#                    </div>#}
+{#                    <div class="history-items">#}
+{#                        {% with user_quizzes=user.quizzes.all|dictsortreversed:"created_at"|slice:":3" %}#}
+{#                            {% if user_quizzes %}#}
+{#                                {% for quiz in user_quizzes %}#}
+{#                                    <div class="history-box">#}
+{#                                        <p class="quiz-file-name">{{ quiz.file_name }}</p>#}
+{#                                        <p class="quiz-date"#}
+{#                                           data-date="{{ quiz.created_at|date:'Y년 m월 d일 H시 i분' }}"></p>#}
+{#                                    </div>#}
+{#                                {% endfor %}#}
+{#                            {% else %}#}
+{#                                <div class="history-box">생성된 퀴즈가 없습니다</div>#}
+{#                            {% endif %}#}
+{#                        {% endwith %}#}
+{#                    </div>#}
+{#                    <div class="history-ellipsis">...</div>#}
+{#                </div>#}
+{#            </a>#}
+{#        </section>#}
+{#    </form>#}
+{#</section>#}
+<!-- 커뮤니티 섹션-->
+            <h2 class="history-title">커뮤니티</h2>
             <br>
-            <br>
-            <br>
-            <hr>
-            <br>
-            <br>
-            <h2 class="history-title">히스토리</h2>
-            <br>
-            <a href="{% url 'history' %}" class="history-link">
+            <a href="{% url 'community:home' %}" class="history-link">
                 <div class="question-history-card">
                     <div class="history-header">
-                        <span class="history-header">{{ user.username }}님이 생성한 퀴즈를 확인하세요!</span>
+                        <span class="history-header">{{ user.username|default:"방문자" }}님, 다른 분들과 소통해보세요!</span>
                     </div>
                     <div class="history-items">
-                        {% with user_quizzes=user.quizzes.all|dictsortreversed:"created_at"|slice:":3" %}
-                            {% if user_quizzes %}
-                                {% for quiz in user_quizzes %}
-                                    <div class="history-box">
-                                        <p class="quiz-file-name">{{ quiz.file_name }}</p>
-                                        <p class="quiz-date"
-                                           data-date="{{ quiz.created_at|date:'Y년 m월 d일 H시 i분' }}"></p>
-                                    </div>
-                                {% endfor %}
-                            {% else %}
-                                <div class="history-box">생성된 퀴즈가 없습니다</div>
-                            {% endif %}
-                        {% endwith %}
+                        {% if recent_posts %}
+                            {% for post in recent_posts %}
+                                <div class="history-box">
+                                    <p class="quiz-file-name">{{ post.title|truncatechars:30 }}</p>
+                                    <p class="quiz-date"
+                                       data-date="{{ post.created_at|date:'Y년 m월 d일' }}"></p>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="history-box">최신 게시글이 없습니다.</div>
+                        {% endif %}
                     </div>
                     <div class="history-ellipsis">...</div>
                 </div>
             </a>
-        </section>
+            </section>
     </form>
 </section>
-
 <!-- 사이트 푸터 -->
 <footer class="site-footer">
     <div class="footer-container">
