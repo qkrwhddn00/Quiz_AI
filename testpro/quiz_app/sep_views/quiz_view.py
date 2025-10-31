@@ -1,34 +1,35 @@
 from django.shortcuts import render
 from ..models import User_Quiz_Data
-
+import json
 def multiple_view(request):
-    # 1. DB에서 최신 퀴즈 데이터 가져오기
     user = request.user
     quiz_data_obj = User_Quiz_Data.objects.filter(user=user).order_by('-created_at').first()
 
     if quiz_data_obj:
-        quiz_dict = quiz_data_obj.quiz_data  # 예: {"1": {...}, "2": {...}, ...}
+        quiz_dict = quiz_data_obj.quiz_data  # 문제/보기/정답
+        explanation_dict = quiz_data_obj.explanation  # ✨ 해설 가져오기
         question_type = quiz_data_obj.question_type
+
+        # ✅ 각 문제에 해설을 병합
+        for key, q in quiz_dict.items():
+            if key in explanation_dict:
+                q["explanation"] = explanation_dict[key]
+
     else:
-        quiz_dict = None
+        quiz_dict = {}
         question_type = None
 
-    # 2. 현재 문제 번호 (1번부터 시작)
     current_question_number = int(request.GET.get('question_number', 1))
-
-    # 3. 현재 문제 가져오기
     current_question = quiz_dict.get(str(current_question_number), None) if quiz_dict else None
 
-    # 4. 템플릿에 전달할 컨텍스트
     context = {
-        'current_question': current_question,
-        'quiz_data': quiz_dict,
-        'question_type': question_type,
-        'current_question_number': current_question_number,
+        "current_question": current_question,
+        "quiz_data": json.dumps(quiz_dict, ensure_ascii=False),  # JSON 직렬화
+        "question_type": question_type,
+        'explanation_data': explanation_dict,
+        "current_question_number": current_question_number,
     }
-    # Multiple Choice (객관식) → example.html
-    return render(request, 'quiz_app/example.html', context)
-
+    return render(request, "quiz_app/example.html", context)
 
 def short_view(request):
     # 1. DB에서 최신 퀴즈 데이터 가져오기
@@ -37,6 +38,7 @@ def short_view(request):
 
     if quiz_data_obj:
         quiz_dict = quiz_data_obj.quiz_data
+        explanation_dict = quiz_data_obj.explanation 
         question_type = quiz_data_obj.question_type
     else:
         quiz_dict = {}
@@ -56,6 +58,7 @@ def short_view(request):
     context = {
         'questions': questions,
         'quiz_data': quiz_dict,
+        "explanation_data": explanation_dict,  # ✅ 반드시 전달
         'question_type': question_type,
     }
     # Short Answer (단답형) → munje_shortanswer.html
@@ -69,6 +72,7 @@ def OX_view(request):
 
     if quiz_data_obj:
         quiz_dict = quiz_data_obj.quiz_data  # 예: {"1": {"question": "...", "correct_answer": "O"}, ...}
+        explanation_dict = quiz_data_obj.explanation 
         question_type = quiz_data_obj.question_type
     else:
         quiz_dict = {}
@@ -93,6 +97,7 @@ def OX_view(request):
     context = {
         "questions": questions,
         "quiz_data": quiz_dict,
+        "explanation_data": explanation_dict,  # ✅ 반드시 전달
         "question_type": question_type,
     }
     # O/X (True/False) → munje_truefalse.html

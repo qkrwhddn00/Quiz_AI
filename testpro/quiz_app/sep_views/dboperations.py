@@ -10,10 +10,11 @@ from django.views.decorators.csrf import csrf_exempt  # CSRF 예외 처리
 from history.models import Retake_Quiz_Data  # 다시 풀기 데이터 모델 import
 
 
-def save_quiz_to_db(quiz_dict, user, file_name, question_type):
+def save_quiz_to_db(quiz_dict, explanation_dict ,user, file_name, question_type):
     User_Quiz_Data.objects.create(
         created_at=timezone.now(),
         quiz_data=quiz_dict,
+        explanation=explanation_dict, # ✨ 이 부분을 quiz_dict에서 explanation_dict로 수정!
         user=user,
         file_name=file_name,
         question_type=question_type

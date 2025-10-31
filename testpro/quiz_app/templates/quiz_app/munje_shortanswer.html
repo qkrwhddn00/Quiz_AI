@@ -76,7 +76,7 @@
 <script>
     // Django 뷰에서 전달한 questions 데이터를 사용 (Django 템플릿 변수를 이용)
     const questions = {{ questions|safe }};
-
+    const explanationDict = {{ explanation_data|safe }};
     // ===== 전역 변수 =====
     let currentQuestionIndex = 0;  // 현재 문제 번호
     const totalQuestions = questions.length;
@@ -161,17 +161,35 @@
 
     // 함수: 정답 여부에 따라 결과 영역에 스타일 및 정답 표시
     function showResultBar(isCorrect, correctAns) {
-        if (isCorrect) {
-            resultBar.className = "result-bar correct";
-            resultText.innerHTML = `<span class="icon">✔</span> 정답: ${correctAns}`;
-            nextBtn.style.backgroundColor = "#28a745";
-        } else {
-            resultBar.className = "result-bar wrong";
-            resultText.innerHTML = `<span class="icon">✘</span> 정답: ${correctAns}`;
-            nextBtn.style.backgroundColor = "#dc3545";
-        }
-    }
+    const currentExplanation =
+        explanationDict && typeof explanationDict === "object"
+        ? explanationDict[String(currentQuestionIndex + 1)] || "해설이 없습니다."
+        : "해설 데이터가 없습니다.";
 
+    resultBar.className = isCorrect ? "result-bar correct" : "result-bar wrong";
+
+    if (isCorrect) {
+        // ✅ 정답일 때
+        resultText.innerHTML = `
+        <div style="text-align:left; line-height:1.6;">
+            ✅ 정답입니다.<br>
+            💬 해설: ${currentExplanation}<br>
+            <b>정답: ${correctAns}</b>
+        </div>
+        `;
+        nextBtn.style.backgroundColor = "#28a745";
+    } else {
+        // ❌ 오답일 때
+        resultText.innerHTML = `
+        <div style="text-align:left; line-height:1.6;">
+            ❌ 오답입니다.<br>
+            💬 해설: ${currentExplanation}<br>
+            <b>정답: ${correctAns}</b>
+        </div>
+        `;
+        nextBtn.style.backgroundColor = "#dc3545";
+    }
+    }
     // 함수: 진행바를 현재 문제 번호에 맞게 업데이트
     function updateProgressBar() {
         const ratio = (currentQuestionIndex + 1) / totalQuestions;

@@ -53,7 +53,8 @@
 
   <script>
     // ✅ Django에서 전달한 문제 데이터 변환
-    const quizDataDict = {{ quiz_data|safe }};
+    const quizDataDict = {{ quiz_data | safe }};
+    const explanationDict = {{ explanation_data | safe }};
     const quizKeys = Object.keys(quizDataDict).sort((a, b) => parseInt(a) - parseInt(b));
     const quizData = quizKeys.map(key => quizDataDict[key]);
 
@@ -170,11 +171,37 @@
       loadQuestion();
     });
 
+    // function showResultBar(isCorrect) {
+    //   resultBar.className = isCorrect ? "result-bar correct" : "result-bar wrong";
+    //   resultText.innerHTML = isCorrect ? `<span class="icon">✔</span> 정답` : `<span class="icon">✘</span> 오답`;
+    // }
     function showResultBar(isCorrect) {
-      resultBar.className = isCorrect ? "result-bar correct" : "result-bar wrong";
-      resultText.innerHTML = isCorrect ? `<span class="icon">✔</span> 정답` : `<span class="icon">✘</span> 오답`;
-    }
+  const q = quizData[currentQuestionIndex];
+  const currentExplanation = explanationDict[String(currentQuestionIndex + 1)] || "해설이 없습니다.";
+  const correctAnswer = q.correct_answer ? q.correct_answer.toUpperCase() : "";
 
+  resultBar.className = isCorrect ? "result-bar correct" : "result-bar wrong";
+
+  if (isCorrect) {
+    // ✅ 정답일 때
+    resultText.innerHTML = `
+      <div style="text-align:left; line-height:1.6;">
+        <span class="icon">✔</span> 정답입니다.<br>
+        <strong>해설:</strong> ${currentExplanation}<br>
+        <b>정답: ${correctAnswer}</b>
+      </div>
+    `;
+  } else {
+    // ❌ 오답일 때
+    resultText.innerHTML = `
+      <div style="text-align:left; line-height:1.6;">
+        <span class="icon">✘</span> 오답입니다.<br>
+        <strong>해설:</strong> ${currentExplanation}<br>
+        <b>정답: ${correctAnswer}</b>
+      </div>
+    `;
+  }
+}
     function updateProgressBar() {
       progressFill.style.width = `${((currentQuestionIndex + 1) / totalQuestions) * 100}%`;
     }

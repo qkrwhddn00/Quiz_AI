@@ -1,7 +1,8 @@
 from django.db import models
 from django.conf import settings
+
+    
 class User_Quiz_Data(models.Model):
-    objects = None
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,  # Django 사용자 모델 참조
         on_delete=models.CASCADE,  # 유저 삭제 시 해당 유저의 퀴즈도 삭제
@@ -15,6 +16,7 @@ class User_Quiz_Data(models.Model):
         default='MCQ'
     )  # 문제 유형 저장
     score = models.IntegerField(null=True, blank=True)  # 사용자의 최종 점수 (기본값 없음)
+    explanation = models.JSONField(default=dict)  # 해설 데이터를 저장할 필드 추가
     created_at = models.DateTimeField(auto_now_add=True)  # 생성 시간
 
     def __str__(self):
