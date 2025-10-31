@@ -1,39 +1,136 @@
-{% extends "account/base_entrance.html" %}
+{% load static %}
 {% load i18n %}
 {% load account %}
 {% load allauth %}
-{% block head_title %}
-    {% trans "Confirm Email Address" %}
-{% endblock head_title %}
-{% block content %}
-    {% element h1 %}
-        {% trans "Confirm Email Address" %}
-    {% endelement %}
-    {% if confirmation %}
-        {% user_display confirmation.email_address.user as user_display %}
-        {% if can_confirm %}
-            {% element p %}
-                {% blocktrans with confirmation.email_address.email as email %}Please confirm that <a href="mailto:{{ email }}">{{ email }}</a> is an email address for user {{ user_display }}.{% endblocktrans %}
-            {% endelement %}
-            {% url 'account_confirm_email' confirmation.key as action_url %}
-            {% element form method="post" action=action_url %}
-                {% slot actions %}
-                    {% csrf_token %}
-                    {{ redirect_field }}
-                    {% element button type="submit" %}
-                        {% trans 'Confirm' %}
-                    {% endelement %}
-                {% endslot %}
-            {% endelement %}
-        {% else %}
-            {% element p %}
-                {% blocktrans %}Unable to confirm {{ email }} because it is already confirmed by a different account.{% endblocktrans %}
-            {% endelement %}
-        {% endif %}
-    {% else %}
-        {% url 'account_email' as email_url %}
-        {% element p %}
-            {% blocktrans %}This email confirmation link expired or is invalid. Please <a href="{{ email_url }}">issue a new email confirmation request</a>.{% endblocktrans %}
-        {% endelement %}
-    {% endif %}
-{% endblock content %}
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Email Confirmation | Quizly</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-blue-100">
+
+<section class="min-h-screen flex items-center justify-center px-4">
+    <div class="max-w-4xl w-full bg-white shadow-2xl rounded-3xl overflow-hidden lg:flex h-[560px]">
+        <!-- Left Image Section -->
+        <aside class="hidden lg:block lg:w-1/2 relative h-full">
+            <img src="{% static 'accounts/img/login_bg_img.png' %}"
+                alt="Welcome"
+                class="absolute inset-0 w-full h-full object-cover bg-[#f49303]" />
+        </aside>
+
+        <!-- Right Content -->
+        <main class="w-full p-8 lg:w-1/2 flex flex-col justify-center text-center h-full overflow-auto">
+            
+            <!-- 브랜드 / 타이틀 영역 -->
+            <div class="mb-8">
+                <span class="text-[#f49303] text-5xl font-extrabold block">Quizly</span>
+
+                {# 헤더 문구: 상황에 따라 바뀌게 할 수도 있지만 기본 헤더는 동일하게 둡니다. #}
+                <h1 class="text-3xl font-bold mt-4">
+                    이메일 확인
+                </h1>
+            </div>
+
+            {% if confirmation %}
+                {% user_display confirmation.email_address.user as user_display %}
+                
+                {% if can_confirm %}
+                    {# ---------------- 정상적으로 확인 가능한 경우 ---------------- #}
+                    <div class="flex flex-col items-center justify-center text-gray-700 text-sm leading-relaxed space-y-4">
+                        <img
+                            src="{% static 'accounts/img/check.webp' %}"
+                            alt="check"
+                            class="w-[120px] h-[120px] object-contain"
+                        >
+
+                        <p class="text-gray-800 font-medium text-lg">
+                            아래 이메일이 회원님의 계정({{ user_display }})이 맞습니까?
+                        </p>
+
+                        <p class="text-gray-600 break-all">
+                            {{ confirmation.email_address.email }}
+                        </p>
+
+                        <p class="text-gray-500 text-xs leading-relaxed">
+                            확인을 누르시면 계정이 활성화되고 로그인 가능해집니다.
+                        </p>
+                    </div>
+
+                    {# 실제로 confirm POST를 보내는 form #}
+                    {% url 'account_confirm_email' confirmation.key as action_url %}
+                    <form method="post" action="{{ action_url }}" class="mt-8 flex flex-col items-center space-y-4">
+                        {% csrf_token %}
+                        {{ redirect_field }}
+                        <button
+                            type="submit"
+                            class="w-full max-w-xs block text-center py-3 px-4 bg-[#f49303] text-white font-semibold rounded-lg hover:opacity-90 transition"
+                        >
+                            인증 완료하기
+                        </button>
+                    </form>
+
+                {% else %}
+                    {# ---------------- 같은 이메일이 이미 다른 계정에 확인된 경우 등 ---------------- #}
+                    <div class="flex flex-col items-center justify-center text-center text-gray-700 text-sm leading-relaxed space-y-4">
+                        <img
+                            src="{% static 'accounts/img/warning.png' %}"
+                            alt="warning"
+                            class="w-[120px] h-[120px] object-contain"
+                            onerror="this.style.display='none';"
+                        >
+
+                        <p class="text-red-600 font-semibold text-lg">
+                            이 이메일 주소는 이미 다른 계정에서 인증되었습니다.
+                        </p>
+
+                        <p class="text-gray-600 text-sm">
+                            현재 링크로는 이 주소를 다시 인증할 수 없습니다.
+                        </p>
+                    </div>
+
+                    <div class="mt-8 text-center text-sm text-gray-500">
+                        <p class="mb-2">이미 인증된 계정으로 로그인해 주세요.</p>
+                        <a href="{% url 'account_login' %}"
+                        class="text-blue-600 hover:underline font-medium">
+                            로그인하러 가기
+                        </a>
+                    </div>
+                {% endif %}
+
+            {% else %}
+                {# ---------------- 만료되었거나 잘못된 링크인 경우 ---------------- #}
+                {% url 'account_email' as email_url %}
+                <div class="flex flex-col items-center justify-center text-center text-gray-700 text-sm leading-relaxed space-y-4">
+                    <img
+                        src="{% static 'accounts/img/warning.png' %}"
+                        alt="invalid link"
+                        class="w-[120px] h-[120px] object-contain"
+                        onerror="this.style.display='none';"
+                    >
+
+                    <p class="text-red-600 font-semibold text-lg">
+                        이 이메일 확인 링크는 만료되었거나 <br> 유효하지 않습니다.
+                    </p>
+
+                    <p class="text-gray-600">
+                        다시 인증 메일을 받아서 확인을 진행해 주세요.
+                    </p>
+                </div>
+
+                <div class="mt-8 flex flex-col items-center space-y-4">
+                    <a href="{% url 'account_login' %}"
+                    class="w-full max-w-xs block text-center py-3 px-4 bg-[#f49303] text-white font-semibold rounded-lg hover:opacity-90 transition">
+                        로그인 화면으로 돌아가기
+                    </a>
+                </div>
+            {% endif %}
+        </main>
+    </div>
+</section>
+
+</body>
+</html>

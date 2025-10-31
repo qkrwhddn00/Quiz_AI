@@ -2,11 +2,11 @@
 {% load allauth account %}
 {% load socialaccount %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login</title>
+    <title>Login | Quizly</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gradient-to-br from-blue-50 to-blue-100">
@@ -32,9 +32,7 @@
                 <!-- 에러 박스 (아이디/비번 틀릴 때 등) -->
                 {% if form.non_field_errors %}
                     <div class="bg-red-100 border border-red-400 text-red-700 text-sm px-4 py-3 rounded relative">
-                        {% for err in form.non_field_errors %}
-                            <p>{{ err }}</p>
-                        {% endfor %}
+                        <p>아이디 또는 비밀번호가 올바르지 않습니다.</p>
                     </div>
                 {% endif %}
 
