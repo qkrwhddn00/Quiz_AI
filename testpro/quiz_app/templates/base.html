@@ -17,6 +17,7 @@
         <a href="{% url 'index' %}" class="logo">Quizly</a>
       </div>
       <ul class="nav-menu">
+      <li><a href="{% url 'community:home' %}">커뮤니티</a></li>
         {% if user.is_authenticated %}
           <li>안녕하세요, {{ user.username }}님</li>
           <li><a href="#" onclick="logoutUser()">로그아웃</a></li>
@@ -73,5 +74,29 @@
     }
   </script>
 
-</body>
+  {% if messages %}
+  <script>
+      document.addEventListener('DOMContentLoaded', function() {
+          let messagesToShow = [];
+          {% autoescape off %}
+          {% for message in messages %}
+              const messageText = "{{ message }}";
+
+              // 1. "로그인/아웃" 관련 메시지가 *아닌* 경우에만 팝업 목록에 추가
+              if (!messageText.includes("Successfully signed in") && !messageText.includes("You have signed out")) {
+                  {% if 'success' in message.tags or 'error' in message.tags or 'warning' in message.tags %}
+                      messagesToShow.push(messageText);
+                  {% endif %}
+              }
+          {% endfor %}
+          {% endautoescape %}
+
+          // 2. 팝업할 메시지가 있을 경우에만 alert 실행
+          if (messagesToShow.length > 0) {
+              alert(messagesToShow.join("\n"));
+          }
+      });
+  </script>
+  {% endif %}
+  </body>
 </html>

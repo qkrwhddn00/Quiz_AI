@@ -1,0 +1,64 @@
+{% extends "community/base_community.html" %}
+
+{% block community_content %}
+    <h2>{% if post %}게시글 수정{% else %}게시글 작성{% endif %}</h2>
+    <form method="POST" id="post-form">
+        {% csrf_token %}
+        <p>
+            <label for="id_board_type">게시판:</label>
+            {{ form.board_type }}
+            {{ form.board_type.errors }}
+        </p>
+        <p id="category_field_wrapper">
+            <label for="id_category">질문 카테고리:</label>
+            {{ form.category }}
+            {{ form.category.errors }}
+        </p>
+        <p>
+            <label for="id_title">제목:</label>
+            {{ form.title }}
+            {{ form.title.errors }}
+        </p>
+        <p>
+            <label for="id_content">내용:</label>
+            {{ form.content }}
+            {{ form.content.errors }}
+        </p>
+        <p>
+            {{ form.is_anonymous }}
+            <label for="id_is_anonymous">익명으로 작성</label>
+            {{ form.is_anonymous.errors }}
+        </p>
+
+        <button type="submit" class="btn-action">저장하기</button>
+    </form>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const boardTypeSelect = document.getElementById('id_board_type');
+        const categoryWrapper = document.getElementById('category_field_wrapper');
+        const categorySelect = document.getElementById('id_category');
+
+        function toggleCategory(selectedType) {
+            if (selectedType === 'question') {
+                categoryWrapper.style.display = ''; // 보이기
+                categorySelect.setAttribute('required', 'required');
+            } else {
+                categoryWrapper.style.display = 'none'; // 숨기기
+                categorySelect.removeAttribute('required');
+            }
+        }
+
+        // 폼이 disabled 상태가 아닐 때만 (즉, 기본 글쓰기 '/create/' 페이지일 때만)
+        if (!boardTypeSelect.disabled) {
+            toggleCategory(boardTypeSelect.value); // 페이지 로드 시
+            boardTypeSelect.addEventListener('change', function() {
+                toggleCategory(this.value); // 변경 시
+            });
+        } else if (boardTypeSelect.value === 'free') {
+            // '자유' 글쓰기('/create/free/')로 들어왔을 때 (Python 폼에서 category 필드 자체가 렌더링 안 됨)
+             categoryWrapper.style.display = 'none';
+        }
+    });
+    </script>
+{% endblock %}

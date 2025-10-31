@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     'history',
     'quiz_app',
     'accounts',
+    'community', #커뮤니티 추가
     'allauth',
     "django.contrib.sites",
     'allauth.account',
