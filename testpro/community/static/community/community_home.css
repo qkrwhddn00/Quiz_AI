@@ -1,0 +1,49 @@
+/* ==========================================================================
+   3. 커뮤니티 홈 전용 스타일 (community_home.css)
+   ========================================================================== */
+
+/* [수정] 홈 '글쓰기' 버튼 (좌우로 길게) */
+.btn-write-home {
+    padding: 0.8rem 5rem;
+    font-size: 1.6rem;
+}
+
+/* [Constraint 2] 자유/질문 게시판 좌우 배치 */
+.recent-posts-grid {
+    display: flex;
+    gap: 2rem; /* 좌우 간격 */
+}
+
+.recent-posts-grid > .community-section {
+    flex: 1; /* 1:1 비율 */
+    margin-bottom: 0; /* community-section 기본 하단 여백 제거 */
+}
+
+/* community-section 내부 h4 태그 (자유 게시판 〉) */
+.recent-posts-grid h4 {
+    font-size: 1.6rem;
+    margin-bottom: 1.25rem;
+}
+.recent-posts-grid h4 a {
+    color: #333;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+.recent-posts-grid h4 a:hover {
+    color: var(--main-color);
+}
+
+
+/* [Constraint 2] 모바일 반응형 */
+@media (max-width: 768px) {
+    .recent-posts-grid {
+        flex-direction: column; /* 세로로 변경 */
+        gap: 2rem;
+    }
+
+    /* [수정] 모바일에서 홈 '글쓰기' 버튼 꽉 차게 */
+    .btn-write-home {
+        width: 100%;
+        padding: 0.9rem 1rem;
+    }
+}

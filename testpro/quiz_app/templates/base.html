@@ -17,6 +17,7 @@
         <a href="{% url 'index' %}" class="logo">Quizly</a>
       </div>
       <ul class="nav-menu">
+      <li><a href="{% url 'community:home' %}">마이페이지(임시)</a></li>
       <li><a href="{% url 'community:home' %}">커뮤니티</a></li>
         {% if user.is_authenticated %}
           <li>안녕하세요, {{ user.username }}님</li>
