@@ -14,16 +14,16 @@
         <div class="logo-area">
             <a href="{% url 'index' %}" class="logo">Quizly</a>
         </div>
-        <ul class="nav-menu">
-            <li><a href="{% url 'community:home' %}">커뮤니티</a></li>
-
-            {% if user.is_authenticated %}
-                <li>안녕하세요, {{ user.username }}님</li>
-                <li><a href="#" onclick="logoutUser()">로그아웃</a></li>
-            {% else %}
-                <li><a href="{% url 'account_login' %}">로그인</a></li>
-            {% endif %}
-        </ul>
+            <ul class="nav-menu">
+                <li><a href="{% url 'community:home' %}">마이페이지(임시)</a></li>
+                <li><a href="{% url 'community:home' %}">커뮤니티</a></li>
+                {% if user.is_authenticated %}
+                    <li>안녕하세요, {{ user.username }}님</li>
+                    <li><a href="#" onclick="logoutUser()">로그아웃</a></li>
+                {% else %}
+                    <li><a href="{% url 'account_login' %}">로그인</a></li>
+                {% endif %}
+            </ul>
     </nav>
 </header>
 
@@ -34,19 +34,30 @@
             <p>문서를 업로드하고 자동으로 생성되는<br>다양한 문제를 확인해보세요!</p>
             <button type="button" class="main-btn">시작하기</button>
             <div>
-        <br>
-        <hr>
-        <br>
-            <a href="{% url 'community:home' %}"
-               style="display: inline-block; background: #6c757d; color: white; padding: 14px 30px;
+                <br>
+                <hr>
+                <br>
+                <a href="{% url 'community:home' %}"
+                   style="display: inline-block; background: #6c757d; color: white; padding: 14px 30px;
                       font-size: 1.1rem; font-weight: bold; border-radius: 50px; text-decoration: none;
                       margin-top: 1rem; border: none; cursor: pointer; transition: background-color 0.2s;"
-               onmouseover="this.style.backgroundColor='#5a6268'"
-               onmouseout="this.style.backgroundColor='#6c757d'">
-                커뮤니티 바로가기
-            </a>
-    </div>
+                   onmouseover="this.style.backgroundColor='#5a6268'"
+                   onmouseout="this.style.backgroundColor='#6c757d'">
+                    마이페이지 바로가기(임시)
+                </a>
             </div>
+            <div>
+                <br>
+                <a href="{% url 'community:home' %}"
+                   style="display: inline-block; background: #6c757d; color: white; padding: 14px 30px;
+                      font-size: 1.1rem; font-weight: bold; border-radius: 50px; text-decoration: none;
+                      margin-top: 1rem; border: none; cursor: pointer; transition: background-color 0.2s;"
+                   onmouseover="this.style.backgroundColor='#5a6268'"
+                   onmouseout="this.style.backgroundColor='#6c757d'">
+                    커뮤니티 바로가기
+                </a>
+            </div>
+        </div>
         <div class="main-image"></div>
     </div>
 </section>
@@ -301,45 +312,45 @@
                 </div>
             </div>
             {#            <br>#}
-{#            <br>#}
-{#            <br>#}
-{#            <hr>#}
-{#            <br>#}
-{#            <br>#}
-{#            <h2 class="history-title">히스토리</h2>#}
-{#            <br>#}
-{#            <a href="{% url 'history' %}" class="history-link">#}
-{#                <div class="question-history-card">#}
-{#                    <div class="history-header">#}
-{#                        <span class="history-header">{{ user.username }}님이 생성한 퀴즈를 확인하세요!</span>#}
-{#                    </div>#}
-{#                    <div class="history-items">#}
-{#                        {% with user_quizzes=user.quizzes.all|dictsortreversed:"created_at"|slice:":3" %}#}
-{#                            {% if user_quizzes %}#}
-{#                                {% for quiz in user_quizzes %}#}
-{#                                    <div class="history-box">#}
-{#                                        <p class="quiz-file-name">{{ quiz.file_name }}</p>#}
-{#                                        <p class="quiz-date"#}
-{#                                           data-date="{{ quiz.created_at|date:'Y년 m월 d일 H시 i분' }}"></p>#}
-{#                                    </div>#}
-{#                                {% endfor %}#}
-{#                            {% else %}#}
-{#                                <div class="history-box">생성된 퀴즈가 없습니다</div>#}
-{#                            {% endif %}#}
-{#                        {% endwith %}#}
-{#                    </div>#}
-{#                    <div class="history-ellipsis">...</div>#}
-{#                </div>#}
-{#            </a>#}
-{#        </section>#}
-{#    </form>#}
-{#</section>#}
-        <br>
-        <br>
-        <hr>
-        <br>
-        <br>
-        <h2 class="history-title">커뮤니티</h2>
+            {#            <br>#}
+            {#            <br>#}
+            {#            <hr>#}
+            {#            <br>#}
+            {#            <br>#}
+            {#            <h2 class="history-title">히스토리</h2>#}
+            {#            <br>#}
+            {#            <a href="{% url 'history' %}" class="history-link">#}
+            {#                <div class="question-history-card">#}
+            {#                    <div class="history-header">#}
+            {#                        <span class="history-header">{{ user.username }}님이 생성한 퀴즈를 확인하세요!</span>#}
+            {#                    </div>#}
+            {#                    <div class="history-items">#}
+            {#                        {% with user_quizzes=user.quizzes.all|dictsortreversed:"created_at"|slice:":3" %}#}
+            {#                            {% if user_quizzes %}#}
+            {#                                {% for quiz in user_quizzes %}#}
+            {#                                    <div class="history-box">#}
+            {#                                        <p class="quiz-file-name">{{ quiz.file_name }}</p>#}
+            {#                                        <p class="quiz-date"#}
+            {#                                           data-date="{{ quiz.created_at|date:'Y년 m월 d일 H시 i분' }}"></p>#}
+            {#                                    </div>#}
+            {#                                {% endfor %}#}
+            {#                            {% else %}#}
+            {#                                <div class="history-box">생성된 퀴즈가 없습니다</div>#}
+            {#                            {% endif %}#}
+            {#                        {% endwith %}#}
+            {#                    </div>#}
+            {#                    <div class="history-ellipsis">...</div>#}
+            {#                </div>#}
+            {#            </a>#}
+            {#        </section>#}
+            {#    </form>#}
+            {#</section>#}
+            <br>
+            <br>
+            <hr>
+            <br>
+            <br>
+            <h2 class="history-title">커뮤니티</h2>
             <br>
             <a href="{% url 'community:home' %}" class="history-link">
                 <div class="question-history-card">
@@ -362,7 +373,7 @@
                     <div class="history-ellipsis">...</div>
                 </div>
             </a>
-            </section>
+        </section>
     </form>
 </section>
 <footer class="site-footer">
@@ -447,22 +458,22 @@
         }
     });
 
- // 문제 유형 카드 클릭 시 숨은 필드에 값 저장 후 폼 제출
+    // 문제 유형 카드 클릭 시 숨은 필드에 값 저장 후 폼 제출
     document.querySelectorAll(".question-type-card").forEach(card => {
         card.addEventListener("click", function () {
             const selectedType = this.getAttribute("data-type");
             const isAuthenticated = {{ user.is_authenticated|lower }};
 
 
-            if(!isAuthenticated){
+            if (!isAuthenticated) {
                 // 로그인 페이지로 이동
                 alert("로그인이 필요합니다!")
                 window.location.href = "{% url 'account_login' %}";
                 return;
-            }else if(selectedFiles.length === 0){
+            } else if (selectedFiles.length === 0) {
                 // 파일이 없을때 로딩창 안나오게
                 alert("파일 업로드가 필요합니다.")
-            }else{
+            } else {
                 document.getElementById("questionTypeInput").value = selectedType;
 
                 // 로딩 화면 표시
