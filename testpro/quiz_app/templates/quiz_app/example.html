@@ -171,16 +171,12 @@
       loadQuestion();
     });
 
-    // function showResultBar(isCorrect) {
-    //   resultBar.className = isCorrect ? "result-bar correct" : "result-bar wrong";
-    //   resultText.innerHTML = isCorrect ? `<span class="icon">✔</span> 정답` : `<span class="icon">✘</span> 오답`;
-    // }
     function showResultBar(isCorrect) {
-  const q = quizData[currentQuestionIndex];
-  const currentExplanation = explanationDict[String(currentQuestionIndex + 1)] || "해설이 없습니다.";
-  const correctAnswer = q.correct_answer ? q.correct_answer.toUpperCase() : "";
+      const q = quizData[currentQuestionIndex];
+      const currentExplanation = explanationDict[String(currentQuestionIndex + 1)] || "해설이 없습니다.";
+      const correctAnswer = q.correct_answer ? q.correct_answer.toUpperCase() : "";
 
-  resultBar.className = isCorrect ? "result-bar correct" : "result-bar wrong";
+      resultBar.className = isCorrect ? "result-bar correct" : "result-bar wrong";
 
   if (isCorrect) {
     // ✅ 정답일 때
@@ -191,6 +187,7 @@
         <b>정답: ${correctAnswer}</b>
       </div>
     `;
+    nextBtn.style.backgroundColor = "#28a745";
   } else {
     // ❌ 오답일 때
     resultText.innerHTML = `
@@ -200,6 +197,7 @@
         <b>정답: ${correctAnswer}</b>
       </div>
     `;
+    nextBtn.style.backgroundColor = "#dc3545";
   }
 }
     function updateProgressBar() {

@@ -27,6 +27,7 @@
         <ul class="choices" id="choicesList"></ul>
     </div>
     <div class="result-bar" id="resultBar">
+        <div id="explanationText" class="explanation" style="display:none; color:#d32f2f; margin-top:10px; font-size:0.95rem;"></div>
         <div class="result-info" id="resultText"></div>
         <div class="btn-box">
             <button class="quiz-btn confirm" id="confirmBtn">확인</button>
@@ -44,6 +45,7 @@
 
 <script>
     // ✅ Django에서 전달한 문제 데이터
+    const explanationData = JSON.parse('{{ explanation|escapejs }}');
     const quizDataDict = JSON.parse('{{ quiz_data|escapejs }}');
     const quizId = {{ quiz_id }};
 
@@ -76,6 +78,8 @@
     const resultBar = document.getElementById("resultBar");
     const resultText = document.getElementById("resultText");
     const finalScoreEl = document.getElementById("finalScore");
+    
+
 
     loadQuestion();
 
@@ -118,49 +122,71 @@
     }
 
     confirmBtn.addEventListener("click", () => {
-        if (userAnswer === null) {
-            alert("답안을 선택해주세요!");
-            return;
-        }
-        if (isConfirmed) return;
-        isConfirmed = true;
+    if (userAnswer === null) {
+        alert("답안을 선택해주세요!");
+        return;
+    }
+    if (isConfirmed) return;
+    isConfirmed = true;
 
-        const q = quizData[currentQuestionIndex];
-        const correctAnswer = q.correct_answer.trim();
+    const q = quizData[currentQuestionIndex];
+    const correctAnswer = q.correct_answer.trim().toUpperCase();
+    const currentKey = (currentQuestionIndex + 1).toString();
 
-        const selectedEl = document.querySelector(`.choice-item[data-value='${userAnswer}']`);
-        const correctEl = document.querySelector(`.choice-item[data-value='${correctAnswer}']`);
+    const selectedEl = document.querySelector(`.choice-item[data-value='${userAnswer}']`);
+    const correctEl = document.querySelector(`.choice-item[data-value='${correctAnswer}']`);
 
-        if (userAnswer === correctAnswer) {
-            selectedEl.classList.remove("selected");
-            selectedEl.classList.add("correct");
-            correctCount++;
-            showResultBar(true);
-        } else {
-            selectedEl.classList.remove("selected");
-            selectedEl.classList.add("wrong");
-            correctEl.classList.add("correct");
-            showResultBar(false);
-        }
+    if (userAnswer === correctAnswer) {
+        selectedEl.classList.remove("selected");
+        selectedEl.classList.add("correct");
+        correctCount++;
+        showResultBar(true);
 
-        confirmBtn.style.display = "none";
-        nextBtn.style.display = "inline-block";
-    });
+        // ✅ 정답일 경우 해설 숨김
+        document.getElementById("explanationText").style.display = "none";
+    } else {
+        selectedEl.classList.remove("selected");
+        selectedEl.classList.add("wrong");
+        if (correctEl) correctEl.classList.add("correct");
+        showResultBar(false);
 
-    nextBtn.addEventListener("click", () => {
-        currentQuestionIndex++;
-        if (currentQuestionIndex >= totalQuestions) {
-            showQuizComplete();
-            return;
-        }
-        loadQuestion();
-    });
-
-    function showResultBar(isCorrect) {
-        resultBar.className = isCorrect ? "result-bar correct" : "result-bar wrong";
-        resultText.innerHTML = isCorrect ? `<span class="icon">✔</span> 정답` : `<span class="icon">✘</span> 오답`;
+        // ✅ 오답일 경우 해설 표시
+        const explanationText = explanationData?.[currentKey] || q.explanation || "해설이 없습니다.";
+        const explanationEl = document.getElementById("explanationText");
+        explanationEl.innerHTML = `
+            ❌ <b>오답입니다.</b><br>
+            💡 <b>해설:</b> ${explanationText}<br>
+            ✅ <b>정답:</b> ${correctAnswer}
+        `;
+        explanationEl.style.display = "block";
     }
 
+    confirmBtn.style.display = "none";
+    nextBtn.style.display = "inline-block";
+});
+   nextBtn.addEventListener("click", () => {
+    currentQuestionIndex++;
+    if (currentQuestionIndex >= totalQuestions) {
+        showQuizComplete();
+        return;
+    }
+
+    // ✅ 해설 초기화 (이전 문제의 해설 숨기기)
+    const explanationEl = document.getElementById("explanationText");
+    if (explanationEl) {
+        explanationEl.style.display = "none";
+        explanationEl.innerHTML = ""; // 내용도 초기화
+    }
+
+    loadQuestion();
+});
+
+    function showResultBar(isCorrect) {
+    resultBar.className = isCorrect ? "result-bar correct" : "result-bar wrong";
+    resultText.innerHTML = isCorrect
+        ? `<span class="icon">✔</span> 정답`
+        : "";  // ❌ 버튼 옆 아무것도 표시 안 함
+}
     function updateProgressBar() {
         progressFill.style.width = `${((currentQuestionIndex + 1) / totalQuestions) * 100}%`;
     }
@@ -183,13 +209,6 @@
         return document.querySelector('[name=csrfmiddlewaretoken]')?.value || "";
     }
 
-    document.getElementById("createNewQuizBtn").addEventListener("click", () => {
-        currentQuestionIndex = 0;
-        correctCount = 0;
-        quizCompleteWrapper.style.display = "none";
-        quizWrapper.style.display = "block";
-        loadQuestion();
-    });
 
     // ✅ "홈으로 가기" 버튼 클릭 이벤트 등록
     document.getElementById("goHomeBtn").addEventListener("click", () => {

@@ -89,7 +89,8 @@ def retake_quiz_view(request, quiz_id):
 
     context = {
         'quiz_id': quiz.id,
-        'quiz_data': json.dumps(quiz.quiz_data),  # JSON 직렬화 처리
+        'quiz_data': json.dumps(quiz.quiz_data, ensure_ascii=False),   # 문제 JSON
+        'explanation': json.dumps(quiz.explanation, ensure_ascii=False),  # ✅ 해설 JSON 함께 전달
         'question_type': quiz.question_type
     }
 

@@ -1,6 +1,8 @@
 from django.shortcuts import render
 from ..models import User_Quiz_Data
 import json
+
+
 def multiple_view(request):
     user = request.user
     quiz_data_obj = User_Quiz_Data.objects.filter(user=user).order_by('-created_at').first()

@@ -27,6 +27,7 @@
         <ul class="choices" id="choicesList"></ul>
     </div>
     <div class="result-bar" id="resultBar">
+        <div id="explanationText" class="explanation" style="display:none; color:#d32f2f; margin-top:10px; font-size:0.95rem;"></div>
         <div class="result-info" id="resultText"></div>
         <div class="btn-box">
             <button class="quiz-btn confirm" id="confirmBtn">확인</button>
@@ -45,6 +46,7 @@
 <script>
     // ✅ Django에서 전달한 문제 데이터
     const quizDataDict = JSON.parse('{{ quiz_data|escapejs }}');
+    const explanationData = JSON.parse('{{ explanation|escapejs }}');
     const quizId = {{ quiz_id }};
 
     console.log("Quiz ID:", quizId);
@@ -132,36 +134,52 @@
         document.querySelector(`.choice-item[data-index='${idx}']`).classList.add("selected");
     }
 
-    confirmBtn.addEventListener("click", () => {
-        if (userAnswer === null) {
-            alert("답안을 선택해주세요!");
-            return;
-        }
-        if (isConfirmed) return;
-        isConfirmed = true;
+confirmBtn.addEventListener("click", () => {
+    if (userAnswer === null) {
+        alert("답안을 선택해주세요!");
+        return;
+    }
+    if (isConfirmed) return;
+    isConfirmed = true;
 
-        const q = quizData[currentQuestionIndex];
-        const correctMapping = {"a": 0, "b": 1, "c": 2, "d": 3};
-        const correctIndex = correctMapping[q.correct_answer.toLowerCase()];
+    const q = quizData[currentQuestionIndex];
+    const correctMapping = {"a": 0, "b": 1, "c": 2, "d": 3};
+    const correctIndex = correctMapping[q.correct_answer.toLowerCase()];
 
-        const selectedEl = document.querySelector(`.choice-item[data-index='${userAnswer}']`);
-        const correctEl = document.querySelector(`.choice-item[data-index='${correctIndex}']`);
+    const selectedEl = document.querySelector(`.choice-item[data-index='${userAnswer}']`);
+    const correctEl = document.querySelector(`.choice-item[data-index='${correctIndex}']`);
 
-        if (userAnswer === correctIndex) {
-            selectedEl.classList.remove("selected");
-            selectedEl.classList.add("correct");
-            correctCount++;
-            showResultBar(true);
-        } else {
-            selectedEl.classList.remove("selected");
-            selectedEl.classList.add("wrong");
-            correctEl.classList.add("correct");
-            showResultBar(false);
-        }
+    if (userAnswer === correctIndex) {
+        selectedEl.classList.remove("selected");
+        selectedEl.classList.add("correct");
+        correctCount++;
+        showResultBar(true);
 
-        confirmBtn.style.display = "none";
-        nextBtn.style.display = "inline-block";
-    });
+        // ✅ 정답일 경우 해설 숨김
+        document.getElementById("explanationText").style.display = "none";
+    } else {
+        selectedEl.classList.remove("selected");
+        selectedEl.classList.add("wrong");
+        correctEl.classList.add("correct");
+        showResultBar(false);
+
+        // ✅ 오답일 경우 해설 및 정답 표시
+        const currentKey = (currentQuestionIndex + 1).toString();
+        const explanationText = explanationData[currentKey] || q.explanation || "해설이 없습니다.";
+        const correctAnswer = q.correct_answer ? q.correct_answer.toUpperCase() : "?";
+
+        const explanationEl = document.getElementById("explanationText");
+        explanationEl.innerHTML = `
+            ❌ <b>오답입니다.</b><br>
+            💡 <b>해설:</b> ${explanationText}<br>
+            ✅ <b>정답:</b> ${correctAnswer}
+        `;
+        explanationEl.style.display = "block";
+    }
+
+    confirmBtn.style.display = "none";
+    nextBtn.style.display = "inline-block";
+});
 
     nextBtn.addEventListener("click", () => {
         currentQuestionIndex++;
@@ -169,12 +187,15 @@
             showQuizComplete();
             return;
         }
+        document.getElementById("explanationText").style.display = "none"; // 해설 숨김
         loadQuestion();
     });
 
     function showResultBar(isCorrect) {
         resultBar.className = isCorrect ? "result-bar correct" : "result-bar wrong";
-        resultText.innerHTML = isCorrect ? `<span class="icon">✔</span> 정답` : `<span class="icon">✘</span> 오답`;
+        resultText.innerHTML = isCorrect
+            ? `<span class="icon">✔</span> 정답`
+            : "";  // ❌ 버튼 옆 아무것도 표시 안 함
     }
 
     function updateProgressBar() {

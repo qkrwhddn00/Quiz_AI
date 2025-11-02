@@ -98,6 +98,7 @@ def generate_quiz_with_gpt(text, question_type):
     
     return response.choices[0].message.content
 
+
 # ----------------------------------------------------------------------
 ## ✨ NEW FUNCTION: 해설만 생성
 # ----------------------------------------------------------------------
