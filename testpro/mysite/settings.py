@@ -16,6 +16,7 @@ from dotenv import load_dotenv  # dotenv 로드
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
 
 OPEN_API_KEY= os.getenv("OPENAI_API_KEY")
 # Quick-start development settings - unsuitable for production
@@ -29,11 +30,12 @@ DEBUG = True
 
 SOCIALACCOUNT_LOGIN_ON_GET = True
 
-ALLOWED_HOSTS = []
+
 # ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS","").split(",") if h.strip()]
+CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
 
 # ==== env 파일 로드 
-load_dotenv(BASE_DIR / ".env")
 
 # Application definition
 
@@ -104,16 +106,29 @@ WSGI_APPLICATION = "mysite.wsgi.application"
 #     }
 # }
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.mysql",  # MySQL 엔진 사용
-        "NAME": os.getenv("DATABASE_NAME"),  # 공유할 데이터베이스 이름
-        "USER": os.getenv("DATABASE_USER"),  # DB 사용자명
-        "PASSWORD": os.getenv("DATABASE_PASSWORD"),  # DB 비밀번호
-        "HOST": os.getenv("DATABASE_HOST"),  # 로컬 호스트
-        "PORT": os.getenv("DATABASE_PORT"),  # MySQL 기본 포트
+db_engine = os.getenv("DATABASE_ENGINE", "mysql").lower()
+
+if db_engine == "mysql":
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.mysql",  # MySQL 엔진 사용
+            "NAME": os.getenv("DATABASE_NAME"),  # 공유할 데이터베이스 이름
+            "USER": os.getenv("DATABASE_USER"),  # DB 사용자명
+            "PASSWORD": os.getenv("DATABASE_PASSWORD"),  # DB 비밀번호
+            "HOST": os.getenv("DATABASE_HOST"),  # 로컬 호스트
+            "PORT": os.getenv("DATABASE_PORT"),  # MySQL 기본 포트
+        }
     }
-}
+else:
+    sqlite_name = os.getenv("DATABASE_SQLITE_NAME")
+    if not sqlite_name:
+        sqlite_name = BASE_DIR / "db.sqlite3"
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": sqlite_name,
+        }
+    }
 
 
 ACCOUNT_FORMS = {
