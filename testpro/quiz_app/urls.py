@@ -2,7 +2,6 @@ from django.urls import path
 from .sep_views.upload_view import index
 from .sep_views.dboperations import save_quiz_score, save_retake_score
 from .sep_views.quiz_view import multiple_view, short_view, OX_view
-
 urlpatterns = [
     path('', index, name='index'),
     path('multiple/', multiple_view, name='multiple'),

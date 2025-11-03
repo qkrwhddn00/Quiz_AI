@@ -77,6 +77,7 @@
 <script>
     // Django 뷰에서 전달한 questions 데이터를 사용 (Django 템플릿 변수)
     const questions = {{ questions|safe }};
+    const explanationDict = {{ explanation_data|safe }};
 
     // ===== 전역 변수 =====
     let currentQuestionIndex = 0;
@@ -210,13 +211,31 @@
 
     // 함수: 정답 여부에 따라 결과 표시 영역 스타일 및 텍스트 설정
     function showResultBar(isCorrect) {
+      const q = questions[currentQuestionIndex];
+      const explanationText = explanationDict
+        ? explanationDict[String(currentQuestionIndex + 1)] || "해설이 없습니다."
+        : "해설 데이터가 없습니다.";
+      const correctAnswer = q.correctIndex === 0 ? "O" : "X";
+
+      resultBar.className = isCorrect ? "result-bar correct" : "result-bar wrong";
+
       if (isCorrect) {
-        resultBar.className = "result-bar correct";
-        resultText.innerHTML = `<span class="icon">✔</span> 정답`;
+        resultText.innerHTML = `
+          <div style="text-align:left; line-height:1.6;">
+            ✅ 정답입니다.<br>
+            💬 해설: ${explanationText}<br>
+            <b>정답: ${correctAnswer}</b>
+          </div>
+        `;
         nextBtn.style.backgroundColor = "#28a745";
       } else {
-        resultBar.className = "result-bar wrong";
-        resultText.innerHTML = `<span class="icon">✘</span> 오답`;
+        resultText.innerHTML = `
+          <div style="text-align:left; line-height:1.6;">
+            ❌ 오답입니다.<br>
+            💬 해설: ${explanationText}<br>
+            <b>정답: ${correctAnswer}</b>
+          </div>
+        `;
         nextBtn.style.backgroundColor = "#dc3545";
       }
     }
