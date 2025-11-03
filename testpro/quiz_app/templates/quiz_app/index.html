@@ -15,10 +15,9 @@
             <a href="{% url 'index' %}" class="logo">Quizly</a>
         </div>
             <ul class="nav-menu">
-                <li><a href="{% url 'community:home' %}">마이페이지(임시)</a></li>
+                <li><a href="{% url 'accounts:mypage' %}">마이페이지</a></li>
                 <li><a href="{% url 'community:home' %}">커뮤니티</a></li>
                 {% if user.is_authenticated %}
-                    <li>안녕하세요, {{ user.username }}님</li>
                     <li><a href="#" onclick="logoutUser()">로그아웃</a></li>
                 {% else %}
                     <li><a href="{% url 'account_login' %}">로그인</a></li>
@@ -37,13 +36,13 @@
                 <br>
                 <hr>
                 <br>
-                <a href="{% url 'community:home' %}"
+                <a href="{% url 'accounts:mypage' %}"
                    style="display: inline-block; background: #6c757d; color: white; padding: 14px 30px;
                       font-size: 1.1rem; font-weight: bold; border-radius: 50px; text-decoration: none;
                       margin-top: 1rem; border: none; cursor: pointer; transition: background-color 0.2s;"
                    onmouseover="this.style.backgroundColor='#5a6268'"
                    onmouseout="this.style.backgroundColor='#6c757d'">
-                    마이페이지 바로가기(임시)
+                    마이페이지 바로가기
                 </a>
             </div>
             <div>

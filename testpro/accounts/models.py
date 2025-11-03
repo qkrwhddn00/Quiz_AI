@@ -9,6 +9,18 @@ class User(AbstractUser):
         null=True,
     )
 
+    # 1-1) 휴대전화
+    phone_number = models.CharField(
+        max_length=20,
+        blank=True,
+    )
+
+    profile_image = models.ImageField(
+        upload_to="profile_images/",
+        blank=True,
+        null=True,
+    )
+
     # 2) 상태(대학생 / 중·고등학생 / 기타)
     STATUS_CHOICES = [
         ("college", "대학생"),

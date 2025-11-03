@@ -1,5 +1,10 @@
 from django.urls import path
-from . import views
-from .views import custom_login
 
+from . import views
+
+app_name = "accounts"
+
+urlpatterns = [
+    path("mypage/", views.mypage_view, name="mypage"),
+]
 
