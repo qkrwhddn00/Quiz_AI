@@ -1,14 +1,57 @@
-{% extends "account/base_entrance.html" %}
-{% load i18n %}
-{% load allauth %}
-{% block head_title %}
-    {% trans "Verify Your Email Address" %}
-{% endblock head_title %}
-{% block content %}
-    {% element h1 %}
-        {% trans "Verify Your Email Address" %}
-    {% endelement %}
-    {% element p %}
-        {% blocktrans %}We have sent an email to you for verification. Follow the link provided to finalize the signup process. If you do not see the verification email in your main inbox, check your spam folder. Please contact us if you do not receive the verification email within a few minutes.{% endblocktrans %}
-    {% endelement %}
-{% endblock content %}
+{% load static %}
+{% load allauth account %}
+{% load socialaccount %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Email</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-blue-100">
+
+<section class="min-h-screen flex items-center justify-center px-4">
+    <div class="max-w-4xl w-full bg-white shadow-2xl rounded-3xl overflow-hidden lg:flex">
+        <!-- Image Section -->
+        <aside class="hidden lg:block lg:w-1/2 relative">
+            <img src="{% static 'accounts/img/login_bg_img.png' %}" 
+                alt="Welcome" class="absolute inset-0 w-full h-full object-cover bg-[#f49303]">
+        </aside>
+
+        <!-- Form Section -->
+        <main class="w-full p-8 lg:w-1/2 flex flex-col justify-center text-center">
+            <div class="mb-8 text-center">
+                <span class="text-[#f49303] text-5xl font-extrabold">Quizly</span>
+                <h1 class="text-3xl font-bold mt-4">Verify Your Email Address</h1>
+            </div>
+            
+            <!-- 가운데 정렬 블록 -->
+            <section
+                class="flex flex-col items-center justify-center text-gray-700 text-sm leading-relaxed space-y-4"
+            >
+                <!-- 이미지도 가운데 배치되고 아래쪽 여백 -->
+                <img
+                    src="{% static 'accounts/img/check.webp' %}"
+                    alt="check"
+                    class="w-[150px] h-[150px] object-contain"
+                >
+
+                <!-- 텍스트 영역 -->
+                <div class="text-center">
+                    <p class="text-lg font-semibold text-gray-900">이메일 확인</p>
+                    <p class="mt-2 text-gray-600">
+                        지금 입력하신 이메일 주소로 인증 메일을 보냈습니다.<br>
+                        메일의 확인 링크를 눌러 회원가입을 완료해 주세요.
+                    </p>
+                    <p class="mt-4 text-xs text-gray-400">
+                        메일이 보이지 않으면 스팸함(또는 프로모션함)을 확인해 주세요.
+                    </p>
+                </div>
+            </section>
+        </main>
+    </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,207 @@
+/* ==========================================================================
+   1. 커뮤니티 공통 레이아웃 (community_base.css)
+   ========================================================================== */
+/* :root 변수는 base.html에 연결된 styles.css에서 이미 로드됩니다. */
+
+.community-container {
+    max-width: 1100px;
+    margin: 2.5rem auto; /* 메인 페이지(styles.css)와 여백 통일 */
+    padding: 2.5rem; /* 내부 여백 증가 */
+    background: #fff;
+    border-radius: 12px; /* 메인 페이지 카드와 통일 */
+    box-shadow: var(--box-shadow); /* 메인 페이지 그림자 변수 사용 */
+}
+
+/* [Constraint 3] 섹션 구분을 위한 공통 스타일 */
+.community-section {
+    background: #fdfdfd; /* 밝은 배경색으로 명암 구분 */
+    border: 1px solid #f0f0f0;
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.section-title h2 {
+    font-size: 2.2rem; /* 크기 증가 */
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    color: #1b1b1b;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #f0f0f0; /* 섹션 제목 구분선 */
+}
+
+/* ==========================================================================
+   2. 버튼 (Constraint 3: 크기 증가)
+   ========================================================================== */
+.btn-action {
+    background: var(--main-color);
+    color: white;
+    padding: 0.8rem 1.5rem; /* 버튼 크기 증가 */
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 1.05rem; /* 글꼴 크기 증가 */
+    font-weight: 600;
+    transition: background-color 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    justify-content: center;
+}
+
+.btn-action:hover {
+    background-color: var(--main-color-dark);
+}
+
+.btn-action-secondary {
+    background: #e9ecef;
+    color: #333;
+    padding: 0.7rem 1.2rem; /* 버튼 크기 증가 */
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem; /* 글꼴 크기 증가 */
+    font-weight: 500;
+    transition: background-color 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    justify-content: center;
+}
+
+.btn-action-secondary:hover {
+    background-color: #d1d5db;
+}
+
+.btn-danger {
+    background: #fde8e8;
+    color: #c53030;
+}
+.btn-danger:hover {
+    background: #fbd5d5;
+}
+
+.btn-sm {
+    padding: 0.6rem 1rem; /* 작은 버튼도 키움 */
+    font-size: 0.95rem;
+    gap: 0.3rem;
+}
+
+.btn-icon {
+    font-size: 1.4rem; /* 아이콘 버튼 크기 증가 */
+    padding: 0.6rem;
+    min-width: 48px; /* 클릭 영역 확보 */
+    line-height: 1;
+}
+
+/* ==========================================================================
+   3. 폼 스타일 (Constraint 4: 텍스트 박스)
+   ========================================================================== */
+.form-group {
+    margin-bottom: 1.75rem;
+}
+
+form label {
+    display: block;
+    margin-bottom: 0.6rem;
+    font-weight: 600;
+    font-size: 1.1rem; /* 라벨 크기 증가 */
+}
+
+/* [Constraint 4] 텍스트 박스 (input, textarea) 스타일 적용 */
+form input[type="text"],
+form textarea,
+form select {
+    width: 100%;
+    padding: 1rem; /* 텍스트 박스 크기 증가 */
+    border: 1px solid #ddd;
+    border-radius: 8px; /* 둥근 모서리 */
+    font-size: 1.05rem; /* 입력 글꼴 크기 증가 */
+    font-family: var(--font-family);
+    line-height: 1.6;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+form input[type="text"]:focus,
+form textarea:focus,
+form select:focus {
+    border-color: var(--main-color);
+    box-shadow: 0 0 0 4px rgba(244, 147, 3, 0.2);
+    outline: none;
+}
+
+form textarea {
+    min-height: 300px; /* 글쓰기 폼 높이 증가 */
+    resize: vertical;
+}
+
+.form-options {
+    margin-top: 0.75rem;
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+}
+.form-options label {
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 0;
+}
+form input[type="checkbox"] {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-right: 0.4rem;
+    position: relative;
+    top: 2px;
+}
+label[for*="disabled"] {
+    color: #999;
+}
+
+/* ==========================================================================
+   4. 반응형 (공통)
+   ========================================================================== */
+@media (max-width: 768px) {
+    .community-container {
+        margin: 1rem auto;
+        padding: 1.25rem; /* 모바일에서 내부 여백 줄이기 */
+    }
+
+    .community-section {
+        padding: 1.25rem;
+    }
+
+    .section-title h2 {
+        font-size: 1.8rem;
+    }
+
+    .btn-action,
+    .btn-action-secondary {
+        width: 100%; /* 버튼을 전체 너비로 확장 */
+        text-align: center;
+        padding: 0.9rem 1rem;
+    }
+
+    .btn-sm {
+        width: auto; /* 작은 버튼은 100% 제외 */
+    }
+
+    .form-group {
+        margin-bottom: 1.25rem;
+    }
+    form label {
+        font-size: 1rem;
+    }
+    form input[type="text"],
+    form textarea,
+    form select {
+        padding: 0.9rem; /* 모바일 텍스트 박스 크기 */
+    }
+
+    .form-options {
+        display: block; /* 체크박스 세로 정렬 */
+    }
+    .form-options div {
+        margin-bottom: 0.5rem;
+    }
+}

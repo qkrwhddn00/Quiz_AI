@@ -1,0 +1,169 @@
+/* ==========================================================================
+   4. 커뮤니티 댓글 스타일 (community_comment.css)
+   ========================================================================== */
+
+/* 댓글 섹션 (post_detail.html) */
+.comment-section {
+    margin-top: 2rem; /* 위 섹션과 여백 */
+}
+
+.comment-section h4 {
+    font-size: 1.8rem; /* [Constraint 3] 제목 크기 증가 */
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 1rem;
+}
+
+/* [Constraint 4] 메인 댓글 텍스트 박스 */
+#comment-form textarea {
+    min-height: 100px; /* community_base.css(300px)보다 작게 */
+    margin-bottom: 0.5rem;
+}
+#comment-form .btn-action {
+    float: right;
+}
+
+/* 댓글 로그인 안내 */
+.comment-login-prompt {
+    padding: 1.5rem;
+    background: #f8f9fa; /* [Constraint 3] 명암 구분 */
+    border-radius: 8px;
+    text-align: center;
+    color: #777;
+    margin: 1.5rem 0;
+    font-size: 1.05rem;
+    font-weight: 500;
+}
+.comment-login-prompt a {
+    font-weight: 600;
+    color: var(--main-color-dark);
+    text-decoration: underline;
+}
+
+/* 개별 댓글 (comment.html) */
+.comment {
+    padding: 1.75rem; /* [Constraint 3] 내부 여백 증가 */
+    background: #fff;
+    border: 1px solid #f0f0f0;
+    border-radius: 8px;
+    margin-bottom: 1.25rem;
+    font-size: 1.05rem;
+}
+
+/* [Constraint 3] 대댓글 명암 구분 */
+.comment-reply {
+    margin-left: 2rem;
+    background: #fafafa; /* 기본 댓글보다 살짝 어둡게 */
+}
+
+.comment-meta {
+    font-size: 1rem;
+    color: #555;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.comment-meta strong {
+    color: #000;
+    font-weight: 600;
+}
+.comment-meta .comment-date {
+    color: #999;
+    font-size: 0.9rem;
+    margin-left: 0.25rem;
+}
+.comment-meta .secret-tag {
+    color: #d00;
+    font-weight: bold;
+    margin-left: 0.5rem;
+    font-size: 0.9rem;
+}
+.comment-delete-form {
+    display: inline;
+    margin-left: auto; /* 삭제 버튼 오른쪽 정렬 */
+}
+.btn-delete-comment {
+    background: none;
+    border: none;
+    color: #a0a0a0;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+.btn-delete-comment:hover {
+    color: #d00;
+    text-decoration: underline;
+}
+
+/* [Constraint 3] 비밀 댓글 명암 */
+.comment-secret {
+    background: #fff8f8;
+    border-color: #ffe0e0;
+}
+
+.comment-secret p {
+    color: #aaa;
+    font-style: italic;
+}
+
+.comment-actions {
+    margin-top: 1.25rem;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+.comment-actions form {
+    display: inline-block;
+}
+
+/* 신고 폼 (게시글/댓글 공통) */
+.report-form {
+    display: none;
+    margin-top: 1rem;
+    background: #f9f9f9;
+    padding: 1.25rem;
+    border-radius: 8px;
+    border: 1px solid #eee;
+}
+.report-form textarea {
+    min-height: 80px; /* [Constraint 4] 텍스트 박스 */
+    margin-bottom: 0.75rem;
+}
+
+/* [Constraint 3] 대댓글 폼 명암 */
+.reply-form {
+    display: none;
+    margin-top: 1rem;
+    background: #f8f9fa; /* 배경색 추가 */
+    padding: 1.5rem;
+    border-radius: 8px;
+    border: 1px solid #eee;
+}
+.reply-form textarea {
+    min-height: 80px; /* [Constraint 4] 텍스트 박스 */
+    margin-bottom: 0.5rem;
+}
+
+/* ==========================================================================
+   5. 반응형 (Comment)
+   ========================================================================== */
+@media (max-width: 768px) {
+    .comment-reply {
+        margin-left: 1rem; /* 모바일 들여쓰기 줄임 */
+    }
+    .reply-form {
+        padding: 1rem;
+    }
+
+    /* [Constraint 4] 모바일 댓글 폼 버튼 */
+    #comment-form .btn-action {
+        float: none;
+        width: 100%; /* 댓글 작성 버튼 전체 너비 */
+        margin-top: 0.5rem;
+    }
+    .comment-actions {
+        flex-wrap: wrap; /* 버튼 많을 시 줄바꿈 */
+    }
+}

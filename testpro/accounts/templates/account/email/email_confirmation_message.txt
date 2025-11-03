@@ -1,9 +1,12 @@
-{% extends "account/email/base_message.txt" %}
-{% load account %}
-{% load i18n %}
+안녕하세요 {{ user.username }} 님,
+Quizly에 가입해 주셔서 감사합니다.
 
-{% block content %}{% autoescape off %}{% user_display user as user_display %}{% blocktranslate with site_name=current_site.name site_domain=current_site.domain %}You're receiving this email because user {{ user_display }} has given your email address to register an account on {{ site_domain }}.{% endblocktranslate %}
+아래 링크를 눌러 이메일 인증을 완료해 주세요.
+{{ activate_url }}
+{{ confirm_url }}
 
-{% if code %}{% blocktranslate %}Your email verification code is listed below. Please enter it in your open browser window.{% endblocktranslate %}
+이 작업을 요청하지 않으셨다면 이 메일은 무시하셔도 됩니다.
 
-{{ code }}{% else %}{% blocktranslate %}To confirm this is correct, go to {{ activate_url }}{% endblocktranslate %}{% endif %}{% endautoescape %}{% endblock content %}
+감사합니다.
+Quizly 드림
+{{ current_site.domain }}

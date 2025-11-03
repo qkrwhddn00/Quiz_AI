@@ -24,4 +24,5 @@ urlpatterns = [
     path('', include('quiz_app.urls')),
     path('accounts/', include('allauth.urls')),
     path('history/', include('history.urls')),
+    path('community/', include('community.urls')),
 ]

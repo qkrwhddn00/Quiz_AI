@@ -1,0 +1,128 @@
+{% extends "community/base_community.html" %}
+{% load static %}
+{% load community_tags %}
+
+{% block community_page_css %}
+    <link rel="stylesheet" href="{% static 'community/community_comment.css' %}">
+{% endblock %}
+
+{% block community_content %}
+    <section class="community-section post-detail-section">
+        <h3>{{ post.title }}</h3>
+
+        <div class="post-item-meta">
+            <span>작성자: {% if post.is_anonymous %}익명(작성자){% else %}{{ post.author.username }}(작성자){% endif %}</span>
+            <span style="margin: 0 0.5rem;">|</span>
+            <span>날짜: {{ post.created_at|date:"Y.m.d H:i" }}</span>
+            <span style="margin: 0 0.5rem;">|</span>
+            <span>추천: {{ post.recommendations.count }}</span>
+
+            {% if post.author == user %}
+            <span class="post-detail-meta-right">
+                <a href="{% url 'community:post_edit' post.pk %}" class="btn-action-secondary btn-sm" style="text-decoration: none;">✏️ 수정</a>
+                <form action="{% url 'community:post_delete' post.pk %}" method="POST" style="display: inline;"
+                      onsubmit="return confirm('정말로 이 게시글을 삭제하시겠습니까?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-action-secondary btn-danger btn-sm">🗑️ 삭제</button>
+                </form>
+            </span>
+            {% endif %}
+        </div>
+
+        <div class="post-content">
+            {{ post.content|linebreaksbr }}
+        </div>
+
+        {% if post.board_type != 'notice' %}
+        <div class="post-actions">
+            {% if user.is_authenticated %}
+                <form action="{% url 'community:recommend_post' post.pk %}" method="POST" style="display: inline-block;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-action btn-icon" title="추천">👍</button>
+                </form>
+                <span class="recommend-count">{{ post.recommendations.count }}</span>
+                <button class="btn-action-secondary btn-icon" onclick="toggleReport('post-report-form')" title="신고">🚨</button>
+            {% else %}
+                <button type="button" class="btn-action btn-icon" disabled title="로그인이 필요합니다.">👍</button>
+                 <span class="recommend-count">{{ post.recommendations.count }}</span>
+                <button type="button" class="btn-action-secondary btn-icon" disabled title="로그인이 필요합니다.">🚨</button>
+            {% endif %}
+        </div>
+
+        <form id="post-report-form" class="report-form" action="{% url 'community:report_content' %}" method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="id_reason_post">신고 사유</label>
+                <textarea name="reason" rows="3" id="id_reason_post" required></textarea>
+                <input type="hidden" name="post" value="{{ post.pk }}">
+            </div>
+            <button type="submit" class="btn-action btn-danger">신고 제출</button>
+        </form>
+        {% endif %}
+    </section> {% if post.board_type != 'notice' %}
+    <section class="community-section comment-section">
+        <h4>댓글 ({{ post.comments.count }})</h4>
+
+        {% if user.is_authenticated %}
+            <form id="comment-form" action="{% url 'community:comment_create' post.pk %}" method="POST">
+                {% csrf_token %}
+                <div class="form-group">
+                    {{ comment_form.content }}
+                </div>
+
+                <div class="form-options">
+                    <div>
+                        {% if not post.is_anonymous and user == post.author %}
+                            <input type="checkbox" id="id_is_anonymous_disabled" name="is_anonymous" disabled>
+                            <label for="id_is_anonymous_disabled" title="닉네임으로 작성한 글에는 익명 댓글을 쓸 수 없습니다.">익명</label>
+                            <input type="hidden" name="is_anonymous" value="off">
+                        {% else %}
+                            {{ comment_form.is_anonymous }} <label for="id_is_anonymous">익명</label>
+                        {% endif %}
+                    </div>
+                    <div>
+                        {{ comment_form.is_secret }} <label for="id_is_secret">비밀 댓글</label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-action btn-sm" style="float: right;">💬 댓글 작성</button>
+            </form>
+            <br style="clear: both;">
+        {% else %}
+            <div class="comment-login-prompt">
+                <a href="{% url 'account_login' %}?next={{ request.path }}">로그인</a> 후 댓글을 작성할 수 있습니다.
+            </div>
+        {% endif %}
+
+        {% for comment in comments %}
+            {% include "community/partials/comment.html" with comment=comment %}
+        {% empty %}
+            <p style="text-align: center; color: #999; padding: 2.5rem 0; font-size: 1.05rem;">아직 댓글이 없습니다.</p>
+        {% endfor %}
+    </section> {% endif %}
+
+    <script>
+    // Req 3: 닉NICKNAME 글 작성자가 익명 댓글 시도 시 팝업
+    document.getElementById('comment-form').addEventListener('submit', function(e) {
+        {% if not post.is_anonymous and user == post.author %}
+            const anonCheckbox = document.getElementById('id_is_anonymous');
+            if (anonCheckbox && !anonCheckbox.disabled && anonCheckbox.checked) {
+                e.preventDefault();
+                alert("닉네임으로 작성한 게시물에는 익명으로 댓글을 달 수 없습니다.");
+            }
+        {% endif %}
+    });
+
+    // 신고 폼 토글
+    function toggleReport(formId) {
+        const form = document.getElementById(formId);
+        form.style.display = (form.style.display === 'none' || form.style.display === '') ? 'block' : 'none';
+    }
+
+    // 대댓글 폼 토글
+    function toggleReply(commentId) {
+        const form = document.getElementById('reply-form-' + commentId);
+        form.style.display = (form.style.display === 'none' || form.style.display === '') ? 'block' : 'none';
+    }
+    </script>
+{% endblock %}

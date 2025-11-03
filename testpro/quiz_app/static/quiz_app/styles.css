@@ -500,7 +500,6 @@ a {
     border-radius: 4px;
     text-align: right; /* 오른쪽 정렬 */
     font-size: 0.9rem;
-    min-width: 160px;
     white-space: nowrap;
 }
 

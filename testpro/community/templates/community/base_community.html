@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'community/community_base.css' %}">
+
+    <link rel="stylesheet" href="{% static 'community/community_post.css' %}">
+
+    {% block community_page_css %}{% endblock %}
+{% endblock %}
+
+{% block content %}
+<main>
+    <div class="community-container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }}" role="alert">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block community_content %}
+        {% endblock %}
+    </div>
+</main>
+{% endblock %}

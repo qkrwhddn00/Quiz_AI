@@ -16,6 +16,7 @@ from dotenv import load_dotenv  # dotenv 로드
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
 
 OPEN_API_KEY= os.getenv("OPENAI_API_KEY")
 # Quick-start development settings - unsuitable for production
@@ -29,11 +30,12 @@ DEBUG = True
 
 SOCIALACCOUNT_LOGIN_ON_GET = True
 
-ALLOWED_HOSTS = []
+
 # ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS","").split(",") if h.strip()]
+CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
 
 # ==== env 파일 로드 
-load_dotenv(BASE_DIR / ".env")
 
 # Application definition
 
@@ -49,6 +51,7 @@ INSTALLED_APPS = [
     'history',
     'quiz_app',
     'accounts',
+    'community', #커뮤니티 추가
     'allauth',
     "django.contrib.sites",
     'allauth.account',
@@ -103,17 +106,34 @@ WSGI_APPLICATION = "mysite.wsgi.application"
 #     }
 # }
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.mysql",  # MySQL 엔진 사용
-        "NAME": os.getenv("DATABASE_NAME"),  # 공유할 데이터베이스 이름
-        "USER": os.getenv("DATABASE_USER"),  # DB 사용자명
-        "PASSWORD": os.getenv("DATABASE_PASSWORD"),  # DB 비밀번호
-        "HOST": os.getenv("DATABASE_HOST"),  # 로컬 호스트
-        "PORT": os.getenv("DATABASE_PORT"),  # MySQL 기본 포트
-    }
-}
+db_engine = os.getenv("DATABASE_ENGINE", "mysql").lower()
 
+if db_engine == "mysql":
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.mysql",  # MySQL 엔진 사용
+            "NAME": os.getenv("DATABASE_NAME"),  # 공유할 데이터베이스 이름
+            "USER": os.getenv("DATABASE_USER"),  # DB 사용자명
+            "PASSWORD": os.getenv("DATABASE_PASSWORD"),  # DB 비밀번호
+            "HOST": os.getenv("DATABASE_HOST"),  # 로컬 호스트
+            "PORT": os.getenv("DATABASE_PORT"),  # MySQL 기본 포트
+        }
+    }
+else:
+    sqlite_name = os.getenv("DATABASE_SQLITE_NAME")
+    if not sqlite_name:
+        sqlite_name = BASE_DIR / "db.sqlite3"
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": sqlite_name,
+        }
+    }
+
+
+ACCOUNT_FORMS = {
+    "signup": "accounts.forms.CustomSignupForm",
+}
 
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
@@ -199,7 +219,7 @@ SOCIALACCOUNT_PROVIDERS = {
     },
 }
 
-# ==== 추가 코드 ==== 
+# ==== 추가 코드 ==== 로그인 SMTP 로직 설정 (25-10-31)
 
 AUTH_USER_MODEL = "accounts.User"
 LOGIN_REDIRECT_URL = '/'
@@ -254,11 +274,27 @@ ACCOUNT_SIGNUP_REDIRECT_URL = "/accounts/login/"
 # # django 3.1 이후 버전 (단위: 초) 
 # PASSWORD_RESET_TIMOUT = 100000
 
-#EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-ACCOUNT_EMAIL_VERIFICATION = "none" # 이메일 인증 건너 뜀
+#EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = "smtp.gmail.com"
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-#EMAIL_HOST_USER =  os.getenv("EMAIL_HOST_USER")
-#EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
+
+EMAIL_HOST_USER =  os.getenv("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
+
+ACCOUNT_EMAIL_VERIFICATION = "mandatory" # 이메일 인증 건너 뜀
+# "mandatory"  : 반드시 이메일 확인해야 로그인 가능
+# "optional"   : 보내긴 보내지만 확인은 선택
+# "none"       : 이메일 확인 안 함
+
+DEFAULT_FROM_EMAIL = "Quizly <leedh2005s1@gmail.com>"
+
+ACCOUNT_AUTHENTICATION_METHOD = "username"
+# 가능값:
+#   "username"        -> username만 로그인 허용
+#   "email"           -> email만 로그인 허용
+#   "username_email"  -> 둘 다 허용
+
+# 회원가입 시 이메일이 필수인지
+ACCOUNT_EMAIL_REQUIRED = True

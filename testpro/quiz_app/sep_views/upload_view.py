@@ -2,24 +2,42 @@ import os
 from django.shortcuts import render, redirect
 from django.urls import reverse
 from ..forms import FileUploadForm
-from .prompt_builder import generate_quiz_with_gpt, generate_explanation_with_gpt # ✨ generate_explanation_with_gpt import 필요
-from .quiz_parser import parse_quiz_to_dict, parse_explanation_to_dict # ✨ parse_explanation_to_dict import 필요
+
+# ✨ jongwoo 추가분: 해설 생성/파싱
+from .prompt_builder import (
+    generate_quiz_with_gpt,
+    generate_explanation_with_gpt,
+)
+from .quiz_parser import (
+    parse_quiz_to_dict,
+    parse_explanation_to_dict,
+)
+
 from .dboperations import save_quiz_to_db
 from .extract_files import extract_text
+from community.models import Post
 
 
 def index(request):
+    # 공통: 업로드 폼 준비
     form = FileUploadForm()
-    # quiz_text = None # 더 이상 필요 없음
-    
+
+    # ✅ park 쪽: GET에서도 최근 게시글 보여주기
+    try:
+        recent_posts = Post.objects.exclude(board_type="notice").order_by("-created_at")[:3]
+    except Exception:
+        # (초기 환경에서 community 마이그레이션이 안 되었을 가능성)
+        recent_posts = []
+
     if request.method == "POST":
         form = FileUploadForm(request.POST, request.FILES)
         if form.is_valid():
             file = form.cleaned_data["file"]
             question_type = form.cleaned_data["question_type"]
             file_name = form.cleaned_data["file_name"] or "Untitled"
+
+            # 공통: 업로드 저장 경로
             upload_folder = "uploads"
-            
             if not os.path.exists(upload_folder):
                 os.makedirs(upload_folder)
 
@@ -29,58 +47,69 @@ def index(request):
                     f.write(chunk)
 
             try:
+                # 파일 텍스트 추출
                 file_text = extract_text(file_path)
-                
+
+                # 로그인 요구
                 if not request.user.is_authenticated:
-                    return redirect(reverse('account_login'))
-                
-                elif file_text:
-                    # 1. GPT로 문제와 정답만 생성
+                    return redirect(reverse("account_login"))
+
+                if file_text:
+                    # ✨ 문제 생성/파싱
                     quiz_text = generate_quiz_with_gpt(file_text, question_type)
                     quiz_dict = parse_quiz_to_dict(quiz_text, question_type)
-                    
-                    # 2. GPT로 해설만 생성 (문제와 정답 텍스트를 입력으로 사용)
-                    # generate_explanation_with_gpt 함수는 generate_quiz_with_gpt와 동일한 모듈(.prompt_builder)에 있다고 가정합니다.
-                    # quiz_text를 GPT에게 다시 전달하여 해당 문제에 대한 해설을 요청합니다.
-                    explanation_text = generate_explanation_with_gpt(quiz_text, question_type) 
-                    
-                    # 3. 해설 텍스트를 파싱하여 해설 딕셔너리 생성
-                    # parse_explanation_to_dict 함수는 .quiz_parser 모듈에 있다고 가정합니다.
+
+                    # ✨ 해설 생성/파싱 (jongwoo 추가)
+                    explanation_text = generate_explanation_with_gpt(quiz_text, question_type)
                     explanation_dict = parse_explanation_to_dict(explanation_text)
 
-                    # 4. 문제와 해설 딕셔너리를 분리하여 DB에 저장
-                    # save_quiz_to_db 함수는 이제 explanation_dict를 두 번째 인수로 받습니다.
-                    
+                    # ✨ DB 저장
+                    # 👉 저장 함수가 (퀴즈, 해설, 유저, 파일명, 유형) 시그니처를 기대한다고 가정
                     save_quiz_to_db(quiz_dict, explanation_dict, request.user, file_name, question_type)
 
-                    # 문제 유형에 따라 다른 뷰로 리다이렉트
+                    # 유형별 라우팅
                     if question_type == "MCQ":
-                        return redirect('multiple')
+                        return redirect("multiple")
                     elif question_type == "Short":
-                        return redirect('short')
+                        return redirect("short")
                     else:
-                        return redirect('OX')
-
+                        return redirect("OX")
                 else:
-                    return render(request, 'quiz_app/index.html', {
-                        'error': "파일에서 텍스트를 추출할 수 없습니다.",
-                        'form': form
-                    })
-            except Exception as e:
-                # 파일 삭제 로직 추가 (오류 발생 시 업로드 파일 정리)
-                if os.path.exists(file_path):
-                    os.remove(file_path)
-                    
-                return render(request, 'quiz_app/index.html', {
-                    'error': f"퀴즈 생성 또는 저장 중 오류 발생: {e}",
-                    'form': form
-                })
-        
-        # 유효하지 않은 폼 처리 (파일 업로드 실패 등)
-        else:
-             return render(request, 'quiz_app/index.html', {
-                'error': "유효하지 않은 파일 또는 폼 데이터입니다.",
-                'form': form
-            })
+                    # 텍스트 추출 실패
+                    context = {
+                        "error": "파일에서 텍스트를 추출할 수 없습니다.",
+                        "form": form,
+                        "recent_posts": recent_posts,
+                    }
+                    return render(request, "quiz_app/index.html", context)
 
-    return render(request, 'quiz_app/index.html', {'form': form})
+            except Exception as e:
+                # ⚠️ 오류 시 업로드 파일 정리(jongwoo 추가)
+                if os.path.exists(file_path):
+                    try:
+                        os.remove(file_path)
+                    except Exception:
+                        pass
+
+                context = {
+                    "error": f"오류 발생: {e}",
+                    "form": form,
+                    "recent_posts": recent_posts,
+                }
+                return render(request, "quiz_app/index.html", context)
+
+        else:
+            # 폼 검증 실패
+            context = {
+                "error": "유효하지 않은 파일 또는 폼 데이터입니다.",
+                "form": form,
+                "recent_posts": recent_posts,
+            }
+            return render(request, "quiz_app/index.html", context)
+
+    # GET
+    context = {
+        "form": form,
+        "recent_posts": recent_posts,
+    }
+    return render(request, "quiz_app/index.html", context)
