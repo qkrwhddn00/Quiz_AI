@@ -54,7 +54,7 @@ def mypage_view(request):
 
     return render(
         request,
-        "accounts/mypage.html",
+        "quiz_app/mypage.html",  # <-- 이와 같이 수정
         {
             "form": form,
             "profile_fields": profile_fields,
