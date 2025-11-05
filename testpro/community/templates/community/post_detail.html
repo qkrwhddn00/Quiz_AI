@@ -75,7 +75,7 @@
                         {% if not post.is_anonymous and user == post.author %}
                             <input type="checkbox" id="id_is_anonymous_disabled" name="is_anonymous" disabled>
                             <label for="id_is_anonymous_disabled" title="닉네임으로 작성한 글에는 익명 댓글을 쓸 수 없습니다.">익명</label>
-                            <input type="hidden" name="is_anonymous" value="off">
+
                         {% else %}
                             {{ comment_form.is_anonymous }} <label for="id_is_anonymous">익명</label>
                         {% endif %}
