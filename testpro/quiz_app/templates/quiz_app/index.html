@@ -15,10 +15,9 @@
             <a href="{% url 'index' %}" class="logo">Quizly</a>
         </div>
             <ul class="nav-menu">
-                <li><a href="{% url 'community:home' %}">마이페이지(임시)</a></li>
+                <li><a href="{% url 'accounts:mypage' %}">마이페이지</a></li>
                 <li><a href="{% url 'community:home' %}">커뮤니티</a></li>
                 {% if user.is_authenticated %}
-                    <li>안녕하세요, {{ user.username }}님</li>
                     <li><a href="#" onclick="logoutUser()">로그아웃</a></li>
                 {% else %}
                     <li><a href="{% url 'account_login' %}">로그인</a></li>
@@ -35,25 +34,29 @@
             <button type="button" class="main-btn">시작하기</button>
             <div>
                 <br>
-                <hr>
-                <br>
-                <a href="{% url 'community:home' %}"
-                   style="display: inline-block; background: #6c757d; color: white; padding: 14px 30px;
+
+
+{#                <hr class="dashed">#}
+
+
+
+                <a href="{% url 'accounts:mypage' %}"
+                   style="display: inline-block; background: #1ca121; color: white; padding: 14px 30px;
                       font-size: 1.1rem; font-weight: bold; border-radius: 50px; text-decoration: none;
                       margin-top: 1rem; border: none; cursor: pointer; transition: background-color 0.2s;"
-                   onmouseover="this.style.backgroundColor='#5a6268'"
-                   onmouseout="this.style.backgroundColor='#6c757d'">
-                    마이페이지 바로가기(임시)
+                   onmouseover="this.style.backgroundColor='#1ca121'"
+                   onmouseout="this.style.backgroundColor='#0c8210'">
+                    마이페이지 바로가기
                 </a>
             </div>
             <div>
                 <br>
                 <a href="{% url 'community:home' %}"
-                   style="display: inline-block; background: #6c757d; color: white; padding: 14px 30px;
+                   style="display: inline-block; background: #1ca121; color: white; padding: 14px 30px;
                       font-size: 1.1rem; font-weight: bold; border-radius: 50px; text-decoration: none;
                       margin-top: 1rem; border: none; cursor: pointer; transition: background-color 0.2s;"
-                   onmouseover="this.style.backgroundColor='#5a6268'"
-                   onmouseout="this.style.backgroundColor='#6c757d'">
+                   onmouseover="this.style.backgroundColor='#1ca121'"
+                   onmouseout="this.style.backgroundColor='#0c8210'">
                     커뮤니티 바로가기
                 </a>
             </div>
@@ -375,13 +378,105 @@
         </section>
     </form>
 </section>
+
 <footer class="site-footer">
     <div class="footer-container">
         <p>© <span id="year"></span> Quizly. All rights reserved.</p>
     </div>
 </footer>
 
+<div id="aiNoticeModal" class="modal" style="display: none;"> <div class="modal-content">
+    <h2>퀴즐리 사이트 안내</h2>
+    <p>
+      안녕하세요! 본 서비스는 <strong>인공지능(AI)</strong>을 활용해<br> 사용자가 업로드한 자료를 바탕으로
+      <strong>맞춤형 문제와 해설</strong>을 자동 생성하는 학습 보조 도구입니다.
+    </p>
+    <hr>
+    <ul>
+      <li>📘 <strong>AI가 생성한 콘텐츠입니다.</strong><br>
+        퀴즐리가 제공되는 문제, 해설, 요약 등은 모두 AI가 자동으로 생성한 결과물입니다.<br>
+        실제 교재나 전문가의 견해와 다를 수 있으므로 참고용으로만 활용해주세요.</li>
+
+      <li>📝 <strong>업로드 자료의 정확성이 중요합니다.</strong><br>
+        퀴즐리는 사용자가 올린 자료를 기반으로 문제를 만듭니다.<br>
+        잘못된 자료를 업로드하면 문제나 해설도 부정확할 수 있으니,<br>
+        자료를 충분히 확인한 후 업로드해주세요.</li>
+
+      <li>🔒 <strong>업로드한 자료는 저장되지 않습니다.</strong><br>
+        사용자의 파일은 분석 후 즉시 삭제되며,
+        서버나 외부 저장소에 보관되지 않습니다.</li>
+
+      <li>🎓 <strong>학습의 보조도구로 이용해주세요.</strong><br>
+        퀴즐리의 결과물은 정답이 아닌 학습 참고자료입니다.</li>
+
+      <li>🤖 <strong>사람의 창작물처럼 보여도 AI가 만든 것입니다.</strong></li>
+
+      <li>💡 <strong>개인정보 수집 및 수익 활동은 없습니다.</strong><br>
+        본 웹사이트는 오직 학습 효율 향상을 위한 비영리 서비스입니다.</li>
+    </ul>
+
+    <p class="consent">
+      <strong> 안내문은 커뮤니티 공지사항에서 언제든지 다시 확인하실 수 있습니다.</strong>
+    </p>
+    <p class="consent">
+      본 서비스를 이용함으로써 위 내용을 충분히 이해하고 동의한 것으로 간주됩니다.
+    </p>
+
+    <div class="consent-check" style="margin-top: 15px; display: flex; align-items: center;">
+        <input type="checkbox" id="agreeCheckbox" style="margin-right: 8px; width: 16px; height: 16px;">
+        <label for="agreeCheckbox" style="font-size: 0.9rem; color: #333;">위 내용을 확인했습니다.</label>
+    </div>
+
+    <button id="agreeBtn" disabled>확인하고 시작하기</button> </div>
+</div>
+
+<style>
+.modal {
+  position: fixed; top: 0; left: 0;
+  width: 100%; height: 100%;
+  background-color: rgba(0,0,0,0.6);
+  display: flex; justify-content: center; align-items: center;
+  z-index: 9999;
+}
+.modal-content {
+  background: #fff; border-radius: 16px; padding: 30px;
+  width: 80%; max-width: 750px; /* 600px -> 750px로 수정 */
+  font-family: 'Pretendard', sans-serif;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+  animation: fadeIn 0.4s ease;
+}
+.modal-content h2 { margin-top: 0; color: #333; }
+.modal-content ul { padding-left: 20px; }
+.modal-content li { margin: 12px 0; line-height: 1.6; }
+.modal-content button {
+  margin-top: 20px; background-color: #4f46e5; color: white;
+  border: none; padding: 12px 20px; border-radius: 8px;
+  cursor: pointer; font-size: 15px;
+  transition: background-color 0.2s; /* 부드러운 전환 효과 */
+}
+.modal-content button:hover {
+  background-color: #3730a3;
+}
+/* 비활성화 상태 스타일 추가 */
+.modal-content button:disabled {
+  background-color: #a5a5a5; /* 회색 배경 */
+  cursor: not-allowed; /* 커서 변경 */
+}
+.modal-content button:disabled:hover {
+  background-color: #a5a5a5; /* 호버 시 색상 변경 없음 */
+}
+
+@keyframes fadeIn {
+  from {opacity: 0; transform: scale(0.95);}
+  to {opacity: 1; transform: scale(1);}
+}
+</style>
+
+
 <script>
+    // 현재 로그인 상태 (페이지 로드 시 설정)
+    const isAuthenticated = {{ user.is_authenticated|lower }};
+
     // 현재 연도 표시
     document.getElementById("year").textContent = new Date().getFullYear();
 
@@ -445,24 +540,67 @@
         renderFileList();
     });
 
-    // 과목명 입력 완료 버튼 (입력값 그대로 유지)
-    document.getElementById("subjectSubmitBtn").addEventListener("click", function () {
-        const subjectInput = document.querySelector(".subject-input");
-        const subject = subjectInput.value.trim();
-        if (subject !== "") {
+    // --- (수정됨) 모달 및 과목명 관련 로직 ---
+
+    const subjectInput = document.querySelector(".subject-input");
+    const subjectSubmitBtn = document.getElementById("subjectSubmitBtn");
+    const modal = document.getElementById("aiNoticeModal");
+    const agreeCheckbox = document.getElementById("agreeCheckbox");
+    const agreeBtn = document.getElementById("agreeBtn");
+
+    // 헤더에 파일명(과목명)을 업데이트하는 헬퍼 함수
+    function updateSubjectHeading(subject) {
+        if (subject.trim() !== "") {
             const subjectHeading = document.getElementById("subjectHeading");
-            subjectHeading.textContent = subject;
+            subjectHeading.textContent = subject.trim();
             subjectHeading.classList.remove("placeholder");
-            // 입력값을 지우지 않음 (폼에 file_name 값으로 유지됨)
+        }
+    }
+
+    // 요구사항 1, 2: 과목명 입력 완료 버튼 클릭 시
+    subjectSubmitBtn.addEventListener("click", function () {
+        const subject = subjectInput.value.trim();
+        if (subject === "") return; // 입력값이 없으면 아무것도 안 함
+
+        const hasAgreed = localStorage.getItem("aiNoticeAgreed") === "true";
+
+        if (isAuthenticated && !hasAgreed) {
+            // 로그인 O, 동의 X -> 모달 표시
+            modal.style.display = "flex";
+        } else {
+            // 비로그인 또는 이미 동의함 -> 즉시 헤더 업데이트
+            updateSubjectHeading(subject);
         }
     });
+
+    // 요구사항 3: 모달 내부 체크박스 로직
+    agreeCheckbox.addEventListener("change", function() {
+        // 체크되면 버튼 활성화, 아니면 비활성화
+        agreeBtn.disabled = !this.checked;
+    });
+
+    // 모달 '동의하고 시작하기' 버튼 클릭 시
+    agreeBtn.addEventListener("click", function() {
+        if (agreeCheckbox.checked) {
+            // 1. 로컬 스토리지에 동의 기록 저장
+            localStorage.setItem("aiNoticeAgreed", "true");
+
+            // 2. 모달 닫기
+            modal.style.display = "none";
+
+            // 3. (중요) 모달이 닫힌 후 헤더에 과목명 업데이트
+            updateSubjectHeading(subjectInput.value);
+        }
+    });
+
+    // --- (여기까지 수정) ---
+
 
     // 문제 유형 카드 클릭 시 숨은 필드에 값 저장 후 폼 제출
     document.querySelectorAll(".question-type-card").forEach(card => {
         card.addEventListener("click", function () {
             const selectedType = this.getAttribute("data-type");
-            const isAuthenticated = {{ user.is_authenticated|lower }};
-
+            // const isAuthenticated = {{ user.is_authenticated|lower }}; // (상단으로 이동)
 
             if (!isAuthenticated) {
                 // 로그인 페이지로 이동

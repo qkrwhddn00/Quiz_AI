@@ -4,10 +4,13 @@ def parse_quiz_to_dict(quiz_text, question_type):
     quiz_dict = {}
     question_pattern = r"(\d+)\.\s*(.+?)(?=(?:\n\d+\.\s)|\Z)"
 
+    # ----------------------------------------------------------------------
+    # 📘 Multiple Choice (객관식)
+    # ----------------------------------------------------------------------
     if question_type == "MCQ":
         choice_pattern = r"([a-d])\)\s*(.*?)(?=(?:\s*[a-d]\)|\s*정답:|$))"
         correct_answer_pattern = r"정답:\s*([a-dA-D])"
-        explanation_pattern = r"해설:\s*(.+)"  # ✅ 추가
+        explanation_pattern = r"해설:\s*(.+)"
 
         questions = re.findall(question_pattern, quiz_text, re.S)
 
@@ -45,9 +48,12 @@ def parse_quiz_to_dict(quiz_text, question_type):
                 "question": question_text,
                 "choices": choices_dict,
                 "correct_answer": correct_answer,
-                "explanation": explanation  # ✅ 추가 저장
+                "explanation": explanation
             }
 
+    # ----------------------------------------------------------------------
+    # 📘 True/False (O/X)
+    # ----------------------------------------------------------------------
     elif question_type == "OX":
         correct_answer_pattern = r"정답:\s*(O|X)"
         explanation_pattern = r"해설:\s*(.+)"
@@ -60,12 +66,18 @@ def parse_quiz_to_dict(quiz_text, question_type):
             correct_answer = correct_answer_match.group(1) if correct_answer_match else "오류"
             explanation = explanation_match.group(1).strip() if explanation_match else ""
 
+            # ✅ 정답 또는 해설 앞까지만 문제 본문으로 추출 (수정 완료)
+            clean_question = re.split(r"정답:|해설:", question_text)[0].strip()
+
             quiz_dict[idx] = {
-                "question": question_text.strip().split("\n")[0].strip(),
+                "question": clean_question,
                 "correct_answer": correct_answer,
                 "explanation": explanation
             }
 
+    # ----------------------------------------------------------------------
+    # 📘 Short Answer (단답형)
+    # ----------------------------------------------------------------------
     elif question_type == "Short":
         correct_answer_pattern = r"정답:\s*(.+)"
         explanation_pattern = r"해설:\s*(.+)"
@@ -78,8 +90,11 @@ def parse_quiz_to_dict(quiz_text, question_type):
             correct_answer = correct_answer_match.group(1).strip() if correct_answer_match else "오류"
             explanation = explanation_match.group(1).strip() if explanation_match else ""
 
+            # ✅ 문제 본문은 정답/해설 이전까지만
+            clean_question = re.split(r"정답:|해설:", question_text)[0].strip()
+
             quiz_dict[idx] = {
-                "question": question_text.strip().split("\n")[0].strip(),
+                "question": clean_question,
                 "correct_answer": correct_answer,
                 "explanation": explanation
             }
@@ -87,7 +102,9 @@ def parse_quiz_to_dict(quiz_text, question_type):
     return quiz_dict
 
 
-# ✨ 해설 파싱 함수 (문제와 동일 번호로 해설 연결)
+# ----------------------------------------------------------------------
+# ✨ 해설 파싱 함수 (문제 번호별로 해설 매칭)
+# ----------------------------------------------------------------------
 def parse_explanation_to_dict(explanation_text):
     explanation_dict = {}
     explanation_pattern = r"해설\s*(\d+)\.\s*(.+?)(?=\n해설\s*\d+\.|\Z)"
