@@ -95,7 +95,7 @@
         {% endif %}
 
         {% for comment in comments %}
-            {% include "community/partials/comment.html" with comment=comment %}
+            {% include "community/partials/comment.html" with comment=comment post=post anonymous_map=anonymous_map %}
         {% empty %}
             <p style="text-align: center; color: #999; padding: 2.5rem 0; font-size: 1.05rem;">아직 댓글이 없습니다.</p>
         {% endfor %}

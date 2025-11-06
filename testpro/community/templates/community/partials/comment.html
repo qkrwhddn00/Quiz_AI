@@ -150,5 +150,5 @@
 {% endif %}
 
 {% for reply in comment.replies.all %}
-    {% include "community/partials/comment.html" with comment=reply %}
+    {% include "community/partials/comment.html" with comment=reply post=post anonymous_map=anonymous_map %}
 {% endfor %}

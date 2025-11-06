@@ -121,7 +121,7 @@
         document.querySelector(`.choice-item[data-value='${opt}']`).classList.add("selected");
     }
 
-    confirmBtn.addEventListener("click", () => {
+   confirmBtn.addEventListener("click", () => {
     if (userAnswer === null) {
         alert("답안을 선택해주세요!");
         return;
@@ -136,23 +136,31 @@
     const selectedEl = document.querySelector(`.choice-item[data-value='${userAnswer}']`);
     const correctEl = document.querySelector(`.choice-item[data-value='${correctAnswer}']`);
 
+    const explanationText = explanationData?.[currentKey] || q.explanation || "해설이 없습니다.";
+    const explanationEl = document.getElementById("explanationText");
+
     if (userAnswer === correctAnswer) {
         selectedEl.classList.remove("selected");
         selectedEl.classList.add("correct");
         correctCount++;
         showResultBar(true);
 
-        // ✅ 정답일 경우 해설 숨김
-        document.getElementById("explanationText").style.display = "none";
+        // ✅ 정답일 때도 해설 표시
+        explanationEl.style.color = "";
+        explanationEl.innerHTML = `
+            ✅ <b>정답입니다!</b><br>
+            💡 <b>해설:</b> ${explanationText}<br>
+            ✅ <b>정답:</b> ${correctAnswer}
+        `;
+        explanationEl.style.display = "block";
     } else {
         selectedEl.classList.remove("selected");
         selectedEl.classList.add("wrong");
         if (correctEl) correctEl.classList.add("correct");
         showResultBar(false);
 
-        // ✅ 오답일 경우 해설 표시
-        const explanationText = explanationData?.[currentKey] || q.explanation || "해설이 없습니다.";
-        const explanationEl = document.getElementById("explanationText");
+        // ❌ 오답일 때
+        explanationEl.style.color = "";
         explanationEl.innerHTML = `
             ❌ <b>오답입니다.</b><br>
             💡 <b>해설:</b> ${explanationText}<br>
@@ -164,29 +172,32 @@
     confirmBtn.style.display = "none";
     nextBtn.style.display = "inline-block";
 });
-   nextBtn.addEventListener("click", () => {
+
+
+// ✅ 다음 버튼 클릭 시 다음 문제로 이동
+nextBtn.addEventListener("click", () => {
     currentQuestionIndex++;
     if (currentQuestionIndex >= totalQuestions) {
         showQuizComplete();
         return;
     }
 
-    // ✅ 해설 초기화 (이전 문제의 해설 숨기기)
+    // 🔹 이전 해설 초기화
     const explanationEl = document.getElementById("explanationText");
-    if (explanationEl) {
-        explanationEl.style.display = "none";
-        explanationEl.innerHTML = ""; // 내용도 초기화
-    }
+    explanationEl.style.display = "none";
+    explanationEl.innerHTML = "";
 
     loadQuestion();
 });
 
+
     function showResultBar(isCorrect) {
-    resultBar.className = isCorrect ? "result-bar correct" : "result-bar wrong";
-    resultText.innerHTML = isCorrect
-        ? `<span class="icon">✔</span> 정답`
-        : "";  // ❌ 버튼 옆 아무것도 표시 안 함
-}
+        // ✅ 정답일 때 초록 배경 / 오답일 때 붉은 배경
+        resultBar.className = isCorrect ? "result-bar correct" : "result-bar wrong";
+
+        // ✅ 오른쪽 텍스트 완전히 제거
+        resultText.innerHTML = "";
+    }
     function updateProgressBar() {
         progressFill.style.width = `${((currentQuestionIndex + 1) / totalQuestions) * 100}%`;
     }

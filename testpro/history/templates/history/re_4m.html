@@ -149,26 +149,31 @@ confirmBtn.addEventListener("click", () => {
     const selectedEl = document.querySelector(`.choice-item[data-index='${userAnswer}']`);
     const correctEl = document.querySelector(`.choice-item[data-index='${correctIndex}']`);
 
+    const currentKey = (currentQuestionIndex + 1).toString();
+    const explanationText = explanationData[currentKey] || q.explanation || "해설이 없습니다.";
+    const correctAnswer = q.correct_answer ? q.correct_answer.toUpperCase() : "?";
+    const explanationEl = document.getElementById("explanationText");
+
     if (userAnswer === correctIndex) {
         selectedEl.classList.remove("selected");
         selectedEl.classList.add("correct");
         correctCount++;
         showResultBar(true);
 
-        // ✅ 정답일 경우 해설 숨김
-        document.getElementById("explanationText").style.display = "none";
+        // ✅ 정답일 경우에도 해설 표시
+        explanationEl.innerHTML = `
+            ✅ <b>정답입니다!</b><br>
+            💡 <b>해설:</b> ${explanationText}<br>
+            ✅ <b>정답:</b> ${correctAnswer}
+        `;
+        explanationEl.style.display = "block";
     } else {
         selectedEl.classList.remove("selected");
         selectedEl.classList.add("wrong");
         correctEl.classList.add("correct");
         showResultBar(false);
 
-        // ✅ 오답일 경우 해설 및 정답 표시
-        const currentKey = (currentQuestionIndex + 1).toString();
-        const explanationText = explanationData[currentKey] || q.explanation || "해설이 없습니다.";
-        const correctAnswer = q.correct_answer ? q.correct_answer.toUpperCase() : "?";
-
-        const explanationEl = document.getElementById("explanationText");
+        // ❌ 오답일 경우 해설 및 정답 표시
         explanationEl.innerHTML = `
             ❌ <b>오답입니다.</b><br>
             💡 <b>해설:</b> ${explanationText}<br>
@@ -181,6 +186,7 @@ confirmBtn.addEventListener("click", () => {
     nextBtn.style.display = "inline-block";
 });
 
+
     nextBtn.addEventListener("click", () => {
         currentQuestionIndex++;
         if (currentQuestionIndex >= totalQuestions) {
@@ -192,11 +198,14 @@ confirmBtn.addEventListener("click", () => {
     });
 
     function showResultBar(isCorrect) {
+        // ✅ 정답일 때 초록 배경 / 오답일 때 붉은 배경
         resultBar.className = isCorrect ? "result-bar correct" : "result-bar wrong";
-        resultText.innerHTML = isCorrect
-            ? `<span class="icon">✔</span> 정답`
-            : "";  // ❌ 버튼 옆 아무것도 표시 안 함
+
+        // ✅ 오른쪽 텍스트 완전히 제거
+        resultText.innerHTML = "";
     }
+
+
 
     function updateProgressBar() {
         progressFill.style.width = `${((currentQuestionIndex + 1) / totalQuestions) * 100}%`;

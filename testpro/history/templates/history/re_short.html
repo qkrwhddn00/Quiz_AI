@@ -101,40 +101,65 @@
     }
 
     // ✅ 정답 확인
-    confirmBtn.addEventListener("click", () => {
-        if (isConfirmed) return;
-        const userInput = userAnswerInput.value.trim();
-        if (!userInput) {
-            alert("답안을 입력해주세요!");
-            return;
-        }
-        isConfirmed = true;
-        userAnswerInput.disabled = true;
+confirmBtn.addEventListener("click", () => {
+    if (isConfirmed) return;
+    const userInput = userAnswerInput.value.trim();
+    if (!userInput) {
+        alert("답안을 입력해주세요!");
+        return;
+    }
+    isConfirmed = true;
+    userAnswerInput.disabled = true;
 
-        const q = quizData[currentQuestionIndex];
-        const correctAns = q.correct_answer.trim();
-        const currentKey = (currentQuestionIndex + 1).toString();
+    const q = quizData[currentQuestionIndex];
+    const correctAns = q.correct_answer.trim();
+    const currentKey = (currentQuestionIndex + 1).toString();
+    const explanationText = explanationData?.[currentKey] || "해설이 없습니다.";
 
-        if (userInput.toLowerCase() === correctAns.toLowerCase()) {
-            userAnswerInput.classList.add("correct-answer");
-            correctCount++;
-            showResultBar(true, correctAns);
-        } else {
-            userAnswerInput.classList.add("wrong-answer");
-            showResultBar(false, correctAns);
+    // ✅ 정답일 때
+    if (userInput.toLowerCase() === correctAns.toLowerCase()) {
+        userAnswerInput.classList.add("correct-answer");
+        correctCount++;
+        showResultBar(true, correctAns);
 
-            const explanationText = explanationData?.[currentKey] || "해설이 없습니다.";
-            explanationEl.innerHTML = `
-                ❌ <b>오답입니다.</b><br>
-                💡 <b>해설:</b> ${explanationText}<br>
-                ✅ <b>정답:</b> ${correctAns}
-            `;
-            explanationEl.style.display = "block";
-        }
+        // ✅ 정답일 때도 해설 표시
+        explanationEl.style.color = "";
+        explanationEl.innerHTML = `
+            ✅ <b>정답입니다!</b><br>
+            💡 <b>해설:</b> ${explanationText}<br>
+            ✅ <b>정답:</b> ${correctAns}
+        `;
+        explanationEl.style.display = "block";
 
-        confirmBtn.style.display = "none";
-        nextBtn.style.display = "inline-block";
-    });
+    } else {
+        // ❌ 오답일 때
+        userAnswerInput.classList.add("wrong-answer");
+        showResultBar(false, correctAns);
+
+        explanationEl.style.color = "";
+        explanationEl.innerHTML = `
+            ❌ <b>오답입니다.</b><br>
+            💡 <b>해설:</b> ${explanationText}<br>
+            ✅ <b>정답:</b> ${correctAns}
+        `;
+        explanationEl.style.display = "block";
+    }
+
+    confirmBtn.style.display = "none";
+    nextBtn.style.display = "inline-block";
+});
+
+
+// ✅ 여기서부터는 반드시 confirmBtn 밖에 있어야 함
+nextBtn.addEventListener("click", () => {
+    currentQuestionIndex++;
+    if (currentQuestionIndex >= totalQuestions) {
+        showQuizComplete();
+        return;
+    }
+    loadQuestion();
+});
+
 
     // ✅ 다음 문제
     nextBtn.addEventListener("click", () => {

@@ -192,6 +192,17 @@ body {
     color: #fff;
     background: #888;
 }
+.result-bar.correct .explanation {
+  color: #2e7d32 !important    ;  /* 진한 초록 글씨 */
+  border-color: #28a745;
+}
+
+/* ❌ 오답일 때 */
+.result-bar.wrong .explanation {
+  color: #c62828;            /* 진한 붉은 글씨 */
+  border-color: #dc3545;
+}
+
 
 /* ==========================================
    퀴즈 완료 화면
