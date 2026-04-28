@@ -1,0 +1,6 @@
+현재 터미널 세션에서만 .env 값으로 덮어쓰기
+
+for /f "usebackq tokens=1,* delims==" %A in (".env") do if /I "%A"=="OPENAI_API_KEY" set "OPENAI_API_KEY=%B"
+python -c "import os,hashlib; print(hashlib.sha256(os.getenv('OPENAI_API_KEY','').encode()).hexdigest()[:12])"
+
+manage.py 주석 해제

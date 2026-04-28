@@ -4,7 +4,7 @@
 {% load allauth i18n %}
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,99 +12,117 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         ::-webkit-scrollbar {
-            display: none; /* 크롬, 사파리, 엣지 */
+            display: none;
         }
-        /* 브라우저 기본 드롭다운 화살표 제거용 (크롬, 사파리 등) */
+
         .custom-select {
             -webkit-appearance: none;
             appearance: none;
             background-image: none;
         }
 
-        /* 구형 IE/Edge 전용 화살표 제거 */
         .custom-select::-ms-expand {
             display: none;
         }
     </style>
-    
 </head>
 <body class="bg-gradient-to-br from-blue-50 to-blue-100">
 
-<section class="flex items-center justify-center min-h-screen px-4">
-    <div class="max-w-4xl w-full bg-white shadow-2xl rounded-3xl overflow-hidden lg:flex max-h-[90vh]">
-        <!-- 왼쪽 이미지 영역 -->
-        <aside class="hidden lg:block lg:w-1/2 relative">
-            <img src="{% static 'accounts/img/login_bg_img.png' %}" 
-                alt="Welcome" class="absolute inset-0 w-full h-full object-cover bg-[#f49303]">
+<section class="flex min-h-screen items-center justify-center px-4">
+    <div class="max-h-[90vh] w-full max-w-4xl overflow-hidden rounded-3xl bg-white shadow-2xl lg:flex">
+        <aside class="relative hidden lg:block lg:w-1/2">
+            <img
+                src="{% static 'accounts/img/login_bg_img.png' %}"
+                alt="Welcome"
+                class="absolute inset-0 h-full w-full bg-[#f49303] object-cover"
+            >
         </aside>
 
-        <!-- 오른쪽 폼 영역 -->
-        <main class="w-full p-6 lg:w-1/2 flex flex-col justify-center overflow-auto scrollbar-hide">
+        <main class="scrollbar-hide flex w-full flex-col justify-center overflow-auto p-6 lg:w-1/2">
             <div class="mb-6 text-center">
-                <a href="#" class="text-[#f49303] text-4xl font-extrabold">Quizly</a>
-                <h1 class="text-2xl font-bold mt-3">Create an Account</h1>
+                <a href="#" class="text-4xl font-extrabold text-[#f49303]">Quizly</a>
+                <h1 class="mt-3 text-2xl font-bold">Create an Account</h1>
             </div>
 
-            <!-- 에러 메시지 표시 (전체 form level) -->
-            {% if form.errors %}
-            {# 필요 시 global alert 복구 가능 #}
+            {% if form.non_field_errors %}
+                <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
             {% endif %}
 
             <form method="POST" action="{% url 'account_signup' %}" class="space-y-4">
                 {% csrf_token %}
-                
-                <!-- 이메일 -->
+
                 <div>
                     <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
-                    <input type="email" id="email" name="email" required placeholder="example@email.com"
-                        class="mt-1 w-full p-2 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-blue-500">
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        required
+                        placeholder="example@email.com"
+                        value="{{ form.email.value|default:'' }}"
+                        class="mt-1 w-full rounded-lg border border-gray-300 p-2 focus:border-blue-500 focus:ring-blue-500"
+                    >
                     {% if form.email.errors %}
-                        <p class="text-red-500 text-sm">{{ form.email.errors.0 }}</p>
+                        <p class="text-sm text-red-500">{{ form.email.errors.0 }}</p>
                     {% endif %}
                 </div>
 
-                <!-- 유저 네임 -->
                 <div>
                     <label for="username" class="block text-sm font-medium text-gray-700">Username</label>
-                    <input type="text" id="username" name="username" required placeholder="Your username"
-                        class="mt-1 w-full p-2 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-blue-500">
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        required
+                        placeholder="Your username"
+                        value="{{ form.username.value|default:'' }}"
+                        class="mt-1 w-full rounded-lg border border-gray-300 p-2 focus:border-blue-500 focus:ring-blue-500"
+                    >
                     {% if form.username.errors %}
-                        <p class="text-red-500 text-sm">{{ form.username.errors.0 }}</p>
+                        <p class="text-sm text-red-500">{{ form.username.errors.0 }}</p>
                     {% endif %}
                 </div>
 
-                <!-- 나이 입력 -->
                 <div>
                     <label for="userAge" class="block text-sm font-medium text-gray-700">Age</label>
-                    <input type="number" id="userAge" name="userAge" required placeholder="나이를 입력하세요!" min="1" max="110"
-                        class="mt-1 w-full p-2 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-blue-500">
+                    <input
+                        type="number"
+                        id="userAge"
+                        name="userAge"
+                        required
+                        min="1"
+                        max="110"
+                        placeholder="나이를 입력하세요"
+                        value="{{ form.userAge.value|default:'' }}"
+                        class="mt-1 w-full rounded-lg border border-gray-300 p-2 focus:border-blue-500 focus:ring-blue-500"
+                    >
                     {% if form.userAge.errors %}
-                        <p class="text-red-500 text-sm">{{ form.userAge.errors.0 }}</p>
+                        <p class="text-sm text-red-500">{{ form.userAge.errors.0 }}</p>
                     {% endif %}
                 </div>
 
-                <!-- 직업 입력 -->
                 <div>
                     <label for="userStatus" class="block text-sm font-medium text-gray-700">Status</label>
                     <select
                         id="userStatus"
                         name="userStatus"
                         required
-                        class="custom-select mt-1 w-full p-2 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-blue-500 bg-white text-gray-900"
+                        class="custom-select mt-1 w-full rounded-lg border border-gray-300 bg-white p-2 text-gray-900 focus:border-blue-500 focus:ring-blue-500"
                     >
-                        <option value="" disabled selected>선택하세요</option>
-                        <option value="college">대학생</option>
-                        <option value="teen">중/고등학생</option>
-                        <option value="other">기타</option>
+                        <option value="" {% if not form.userStatus.value %}selected{% endif %}>선택하세요</option>
+                        <option value="college" {% if form.userStatus.value == "college" %}selected{% endif %}>대학생</option>
+                        <option value="teen" {% if form.userStatus.value == "teen" %}selected{% endif %}>중고등학생</option>
+                        <option value="other" {% if form.userStatus.value == "other" %}selected{% endif %}>기타</option>
                     </select>
-
                     {% if form.userStatus.errors %}
-                        <p class="text-red-500 text-sm">{{ form.userStatus.errors.0 }}</p>
+                        <p class="text-sm text-red-500">{{ form.userStatus.errors.0 }}</p>
                     {% endif %}
                 </div>
 
-                <!-- 비밀번호 -->
-                <!-- relative 컨테이너: tooltip 위치 기준 -->
                 <div class="relative">
                     <label for="password1" class="block text-sm font-medium text-gray-700">Password</label>
                     <input
@@ -112,20 +130,20 @@
                         id="password1"
                         name="password1"
                         required
-                        class="mt-1 w-full p-2 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-blue-500"
+                        class="mt-1 w-full rounded-lg border border-gray-300 p-2 focus:border-blue-500 focus:ring-blue-500"
                     >
 
-                    <!-- tooltip(오버마스킹처럼 띄우는 박스) -->
                     <div
                         id="password-tooltip"
-                        class="hidden absolute left-0 top-full mt-2 z-20 w-full rounded-lg border border-red-400 bg-white shadow-xl p-3 text-xs text-red-600"
+                        class="absolute left-0 top-full z-20 mt-2 hidden w-full rounded-lg border border-red-400 bg-white p-3 text-xs text-red-600 shadow-xl"
                     >
-                        <!-- 자바스크립트에서 이 내부 텍스트를 업데이트합니다 -->
                         <div id="password-tooltip-text" class="leading-relaxed"></div>
                     </div>
+                    {% if form.password1.errors %}
+                        <p class="mt-1 text-sm text-red-500">{{ form.password1.errors.0 }}</p>
+                    {% endif %}
                 </div>
 
-                <!-- 비밀번호 확인 -->
                 <div class="relative">
                     <label for="password2" class="block text-sm font-medium text-gray-700">Confirm Password</label>
                     <input
@@ -133,41 +151,24 @@
                         id="password2"
                         name="password2"
                         required
-                        class="mt-1 w-full p-2 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-blue-500"
+                        class="mt-1 w-full rounded-lg border border-gray-300 p-2 focus:border-blue-500 focus:ring-blue-500"
                     >
-
-                    <!-- 필요 시 confirm 전용 tooltip도 만들 수 있습니다.
-                        우선은 기본 HTML5 validation으로 처리하겠습니다. -->
+                    {% if form.password2.errors %}
+                        <p class="mt-1 text-sm text-red-500">{{ form.password2.errors.0 }}</p>
+                    {% endif %}
                 </div>
 
-                <button type="submit" class="w-full py-2 px-4 bg-[#f49303] text-white font-semibold rounded-lg">
+                <button type="submit" class="w-full rounded-lg bg-[#f49303] px-4 py-2 font-semibold text-white">
                     Sign Up
                 </button>
             </form>
 
-            <div class="flex justify-between items-center mt-4">
+            <div class="mt-4 flex items-center justify-between">
                 <p class="text-sm text-gray-600">
-                    Already have an account? 
+                    Already have an account?
                     <a href="{% url 'account_login' %}" class="text-blue-600 hover:underline">Sign in</a>.
                 </p>
             </div>
-
-            <!-- <hr class="my-4"> -->
-
-            <!-- <div class="text-center">
-                <p class="text-gray-600">Or sign up with</p>
-                <div class="flex justify-center gap-4 mt-3">
-                    <a href="{% provider_login_url 'google' %}" class="w-12 h-12 flex items-center justify-center bg-white rounded-lg shadow-md">
-                        <img src="{% static 'accounts/img/google.svg' %}" alt="Google Login" class="w-6 h-6">
-                    </a>
-                    <a href="{% provider_login_url 'naver' %}" class="w-12 h-12 flex items-center justify-center bg-[#03C75A] rounded-lg shadow-md">
-                        <img src="{% static 'accounts/img/naver.png' %}" alt="Naver Login" class="w-8 h-8">
-                    </a>
-                    <a href="{% provider_login_url 'kakao' %}" class="w-12 h-12 flex items-center justify-center bg-[#FEE500] rounded-lg shadow-md">
-                        <img src="{% static 'accounts/img/kakao.svg' %}" alt="Kakao Login" class="w-6 h-6">
-                    </a>
-                </div>
-            </div> -->
         </main>
     </div>
 </section>
@@ -176,50 +177,33 @@
 document.addEventListener("DOMContentLoaded", function () {
     const passwordField = document.getElementById("password1");
     const confirmPasswordField = document.getElementById("password2");
-
-    // Tooltip 요소
     const tooltip = document.getElementById("password-tooltip");
     const tooltipText = document.getElementById("password-tooltip-text");
 
-    // 규칙 검사 함수
     function getPasswordMessages(pw) {
         const messages = [];
+
         if (pw.length < 8) {
             messages.push("비밀번호는 최소 8자 이상이어야 합니다.");
         }
         if (!/[A-Z]/.test(pw)) {
-            messages.push("최소 하나의 대문자를 포함해야 합니다.");
+            messages.push("대문자를 하나 이상 포함해 주세요.");
         }
         if (!/[a-z]/.test(pw)) {
-            messages.push("최소 하나의 소문자를 포함해야 합니다.");
+            messages.push("소문자를 하나 이상 포함해 주세요.");
         }
         if (!/[0-9]/.test(pw)) {
-            messages.push("최소 하나의 숫자를 포함해야 합니다.");
+            messages.push("숫자를 하나 이상 포함해 주세요.");
         }
         if (!/[!@#$%^&*(),.?\":{}|<>]/.test(pw)) {
-            messages.push("최소 하나의 특수 문자를 포함해야 합니다.");
+            messages.push("특수문자를 하나 이상 포함해 주세요.");
         }
+
         return messages;
     }
 
-    // 비밀번호 입력할 때마다 tooltip 업데이트
     passwordField.addEventListener("input", function () {
-        const pw = passwordField.value;
-        const messages = getPasswordMessages(pw);
-
-        if (messages.length > 0) {
-            tooltipText.innerHTML = messages.join("<br>");
-            tooltip.classList.remove("hidden");
-        } else {
-            tooltipText.innerHTML = ""; // 규칙 다 만족 시 안내 숨김
-            tooltip.classList.add("hidden");
-        }
-    });
-
-    // 포커스 들어오면 tooltip 강제로 노출 (사용자에게 바로 가이드)
-    passwordField.addEventListener("focus", function () {
-        const pw = passwordField.value;
-        const messages = getPasswordMessages(pw);
+        const messages = getPasswordMessages(passwordField.value);
 
         if (messages.length > 0) {
             tooltipText.innerHTML = messages.join("<br>");
@@ -230,13 +214,22 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
-    // 포커스 나가면 tooltip 닫을지 유지할지는 기획 선택입니다.
-    // 여기서는 닫겠습니다.
+    passwordField.addEventListener("focus", function () {
+        const messages = getPasswordMessages(passwordField.value);
+
+        if (messages.length > 0) {
+            tooltipText.innerHTML = messages.join("<br>");
+            tooltip.classList.remove("hidden");
+        } else {
+            tooltipText.innerHTML = "";
+            tooltip.classList.add("hidden");
+        }
+    });
+
     passwordField.addEventListener("blur", function () {
         tooltip.classList.add("hidden");
     });
 
-    // 비밀번호 확인 필드 유효성 검사
     confirmPasswordField.addEventListener("input", function () {
         if (confirmPasswordField.value !== passwordField.value) {
             confirmPasswordField.setCustomValidity("비밀번호가 일치하지 않습니다.");

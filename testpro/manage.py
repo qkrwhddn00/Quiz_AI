@@ -3,6 +3,8 @@
 import os
 import sys
 
+##from dotenv import load_dotenv
+##load_dotenv(override=True)  # ✅ .env를 무조건 우선 적용
 
 def main():
     """Run administrative tasks."""
